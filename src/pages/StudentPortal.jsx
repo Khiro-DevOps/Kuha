@@ -56,24 +56,29 @@ export default function StudentPortal() {
   const [expandedTicket, setExpandedTicket] = useState(null);
   const [repTouched, setRepTouched] = useState(false);
 
+  const myTickets = useMemo(() => {
+    if (!user?.studentId) return tickets;
+    return tickets.filter((t) => t.studentId === user.studentId);
+  }, [tickets, user?.studentId]);
+
   const ticketStats = useMemo(() => {
-    const active = tickets.filter((t) => t.status === TICKET_STATUS.ACTIVE).length;
-    const claimed = tickets.filter(
+    const active = myTickets.filter((t) => t.status === TICKET_STATUS.ACTIVE).length;
+    const claimed = myTickets.filter(
       (t) => t.status === TICKET_STATUS.CLAIMED || t.status === TICKET_STATUS.CLAIMED_BY_REP
     ).length;
-    const attention = tickets.filter(
+    const attention = myTickets.filter(
       (t) => t.status === TICKET_STATUS.LOCKED || t.status === TICKET_STATUS.EXPIRED
     ).length;
-    return { active, claimed, attention, total: tickets.length };
-  }, [tickets]);
+    return { active, claimed, attention, total: myTickets.length };
+  }, [myTickets]);
 
   const featuredTicket = useMemo(() => {
     return (
-      tickets.find((t) => t.status === TICKET_STATUS.ACTIVE) ||
-      tickets[0] ||
+      myTickets.find((t) => t.status === TICKET_STATUS.ACTIVE) ||
+      myTickets[0] ||
       null
     );
-  }, [tickets]);
+  }, [myTickets]);
 
   const selectedDoc = useMemo(
     () => DOCUMENT_CATALOG.find((d) => d.id === selectedDocId) || DOCUMENT_CATALOG[0],
@@ -83,12 +88,12 @@ export default function StudentPortal() {
   const totalAmount = selectedDoc.unitPrice * quantity;
 
   const hasDuplicateActiveDoc = useMemo(() => {
-    return tickets.some(
+    return myTickets.some(
       (t) =>
         t.status === TICKET_STATUS.ACTIVE &&
         t.documentType === selectedDoc.name
     );
-  }, [tickets, selectedDoc]);
+  }, [myTickets, selectedDoc]);
 
   const repNameTrimmed = representativeName.trim();
   const repNameInvalid =
@@ -180,10 +185,10 @@ export default function StudentPortal() {
   const studentTickets = useMemo(() => {
     const filtered =
       walletFilter === 'ACTIVE'
-        ? tickets.filter((t) => t.status === TICKET_STATUS.ACTIVE)
-        : tickets;
+        ? myTickets.filter((t) => t.status === TICKET_STATUS.ACTIVE)
+        : myTickets;
     return filtered;
-  }, [tickets, walletFilter]);
+  }, [myTickets, walletFilter]);
 
   const handleOpenCheckout = (e) => {
     e.preventDefault();

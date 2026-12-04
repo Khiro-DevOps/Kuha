@@ -33,10 +33,10 @@ export function AuthProvider({ children }) {
   }, []);
 
   /**
-   * Authenticates strictly against Supabase `public.users`.
+   * Authenticates strictly against Supabase `public.users` and auto-detects role.
    */
   const login = useCallback(
-    async (email, password, expectedRole = null) => {
+    async (email, password) => {
       if (!isSupabaseConfigured) {
         return {
           ok: false,
@@ -45,23 +45,18 @@ export function AuthProvider({ children }) {
         };
       }
 
-      if (expectedRole === ROLES.STUDENT && !isValidStudentEmail(email)) {
-        return {
-          ok: false,
-          error: `Student login requires a valid ${STUDENT_EMAIL_DOMAIN} email address.`,
-        };
-      }
-
       try {
-        const dbUser = await supabaseRepository.authenticateUser(
-          email,
-          password,
-          expectedRole
-        );
+        const dbUser = await supabaseRepository.authenticateUser(email, password);
         if (!dbUser) {
           return {
             ok: false,
-            error: 'Invalid email, password, or role.',
+            error: 'Invalid email or password.',
+          };
+        }
+        if (dbUser.role === ROLES.STUDENT && !isValidStudentEmail(dbUser.email)) {
+          return {
+            ok: false,
+            error: `Student login requires a valid ${STUDENT_EMAIL_DOMAIN} email address.`,
           };
         }
         persistUser(dbUser);

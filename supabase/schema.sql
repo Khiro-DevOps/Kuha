@@ -162,6 +162,50 @@ values
     'Student Portal (PWA)'
   ),
   (
+    'student',
+    'maria.santos@uspf.edu.ph',
+    'student123',
+    'Maria Santos',
+    '2023-01942',
+    'BS Information Technology — 3rd Year',
+    '',
+    '',
+    'Student Portal (PWA)'
+  ),
+  (
+    'student',
+    'carlo.reyes@uspf.edu.ph',
+    'student123',
+    'Carlo Reyes',
+    '2024-03815',
+    'BS Accountancy — 2nd Year',
+    '',
+    '',
+    'Student Portal (PWA)'
+  ),
+  (
+    'student',
+    'anne.villanueva@uspf.edu.ph',
+    'student123',
+    'Anne Villanueva',
+    '2022-05204',
+    'BS Nursing — 4th Year',
+    '',
+    '',
+    'Student Portal (PWA)'
+  ),
+  (
+    'student',
+    'student.demo@uspf.edu.ph',
+    'student123',
+    'USPF Demo Student',
+    '2025-00101',
+    'BS Civil Engineering — 1st Year',
+    '',
+    '',
+    'Student Portal (PWA)'
+  ),
+  (
     'kiosk',
     'kiosk-01@uspf.edu.ph',
     'kiosk123',

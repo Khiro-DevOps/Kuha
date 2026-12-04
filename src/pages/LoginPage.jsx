@@ -1,77 +1,40 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import {
-  GraduationCap,
-  MonitorSmartphone,
-  ShieldCheck,
-  Lock,
-  Mail,
-  ArrowRight,
-} from 'lucide-react';
+import { ShieldCheck, Lock, Mail, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { isValidStudentEmail, ROLES, STUDENT_EMAIL_DOMAIN } from '../config/constants.js';
+import { isValidStudentEmail, STUDENT_EMAIL_DOMAIN } from '../config/constants.js';
 import { isSupabaseConfigured } from '../services/supabaseClient.js';
 import { SoftButton, SoftCard } from '../components/soft/SoftUI.jsx';
-
-const ROLE_META = [
-  {
-    role: ROLES.STUDENT,
-    label: 'Student',
-    sub: 'PWA Ticket Wallet',
-    icon: GraduationCap,
-  },
-  {
-    role: ROLES.KIOSK,
-    label: 'Kiosk',
-    sub: 'Station 1 & 2',
-    icon: MonitorSmartphone,
-  },
-  {
-    role: ROLES.REGISTRAR,
-    label: 'Registrar',
-    sub: 'Ops Dashboard',
-    icon: ShieldCheck,
-  },
-];
 
 export default function LoginPage() {
   const { isAuthenticated, homeRoute, login } = useAuth();
   const navigate = useNavigate();
 
-  const [selectedRole, setSelectedRole] = useState(ROLES.STUDENT);
   const [email, setEmail] = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const studentEmailInvalid =
-    selectedRole === ROLES.STUDENT &&
-    email.trim().length > 0 &&
-    !isValidStudentEmail(email);
-
   if (isAuthenticated) {
     return <Navigate to={homeRoute} replace />;
   }
 
-  const handleRoleSelect = (role) => {
-    setSelectedRole(role);
-    setError('');
-  };
+  const emailInvalid = email.trim().length > 0 && !isValidStudentEmail(email);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setEmailTouched(true);
 
-    if (selectedRole === ROLES.STUDENT && !isValidStudentEmail(email)) {
-      setError(`Student accounts must use a valid ${STUDENT_EMAIL_DOMAIN} email address.`);
+    if (!isValidStudentEmail(email)) {
+      setError(`Please sign in with a valid ${STUDENT_EMAIL_DOMAIN} email address.`);
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const res = await login(email, password, selectedRole);
+      const res = await login(email, password);
       if (!res.ok) {
         setError(res.error);
         return;
@@ -98,50 +61,13 @@ export default function LoginPage() {
         </div>
 
         <SoftCard className="p-7">
-          <div className="mb-5">
-            <p className="mb-2.5 text-xs font-bold tracking-wider uppercase text-slate-500">
-              Select Role
-            </p>
-            <div className="grid grid-cols-3 gap-2.5">
-              {ROLE_META.map(({ role, label, sub, icon: Icon }) => {
-                const active = selectedRole === role;
-                return (
-                  <button
-                    key={role}
-                    type="button"
-                    onClick={() => handleRoleSelect(role)}
-                    className={`flex flex-col items-center rounded-xl px-2 py-3 text-center transition-all cursor-pointer ${
-                      active
-                        ? 'border border-slate-900 bg-slate-900 text-white'
-                        : 'soft-btn text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    <Icon
-                      className={`mb-1.5 h-5 w-5 ${
-                        active ? 'text-white' : 'text-slate-500'
-                      }`}
-                    />
-                    <span className="text-xs font-extrabold">{label}</span>
-                    <span
-                      className={`mt-0.5 text-[10px] ${
-                        active ? 'text-slate-300' : 'text-slate-400'
-                      }`}
-                    >
-                      {sub}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label
                 htmlFor="login-email"
                 className="mb-1.5 block text-xs font-bold text-slate-600"
               >
-                University Email / Terminal ID
+                University Email
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -153,18 +79,14 @@ export default function LoginPage() {
                   onBlur={() => setEmailTouched(true)}
                   onChange={(e) => setEmail(e.target.value)}
                   className={`soft-input w-full py-2.5 pr-3.5 pl-10 text-sm text-slate-800 ${
-                    emailTouched && studentEmailInvalid ? 'border-rose-400' : ''
+                    emailTouched && emailInvalid ? 'border-rose-400' : ''
                   }`}
-                  placeholder={
-                    selectedRole === ROLES.STUDENT
-                      ? 'juan.delacruz@uspf.edu.ph'
-                      : 'staff@uspf.edu.ph'
-                  }
+                  placeholder="name@uspf.edu.ph"
                 />
               </div>
-              {emailTouched && studentEmailInvalid && (
+              {emailTouched && emailInvalid && (
                 <p className="mt-1 text-[11px] font-semibold text-rose-600">
-                  Must be a valid {STUDENT_EMAIL_DOMAIN} student email.
+                  Must be a valid {STUDENT_EMAIL_DOMAIN} email address.
                 </p>
               )}
             </div>
@@ -202,11 +124,7 @@ export default function LoginPage() {
               disabled={isSubmitting}
               className="w-full py-3"
             >
-              <span>
-                {isSubmitting
-                  ? 'Signing In…'
-                  : `Sign In as ${ROLE_META.find((r) => r.role === selectedRole)?.label}`}
-              </span>
+              <span>{isSubmitting ? 'Signing In…' : 'Sign In'}</span>
               <ArrowRight className="h-4 w-4" />
             </SoftButton>
           </form>
@@ -214,7 +132,7 @@ export default function LoginPage() {
 
         <p className="mt-5 text-center text-[11px] text-slate-400">
           {isSupabaseConfigured
-            ? 'Supabase Connected · Live Realtime Sync Active'
+            ? 'Supabase Connected · Role Auto-Detection Active'
             : 'Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env to connect'}
         </p>
       </div>
