@@ -1,0 +1,263 @@
+import { TICKET_STATUS } from '../services/ticketMachine.js';
+
+export const ROLES = {
+  STUDENT: 'student',
+  KIOSK: 'kiosk',
+  REGISTRAR: 'registrar',
+};
+
+export const ROLE_HOME = {
+  [ROLES.STUDENT]: '/student',
+  [ROLES.KIOSK]: '/kiosk',
+  [ROLES.REGISTRAR]: '/registrar',
+};
+
+export const MOCK_USERS = [
+  {
+    id: 'usr-student-01',
+    role: ROLES.STUDENT,
+    email: 'juan.delacruz@univ.edu.ph',
+    password: 'student123',
+    name: 'Juan Dela Cruz',
+    studentId: '2022-04189',
+    program: 'BS Computer Science — 4th Year',
+    badgeLabel: 'Student Portal (PWA)',
+  },
+  {
+    id: 'usr-kiosk-01',
+    role: ROLES.KIOSK,
+    email: 'kiosk-01@univ.edu.ph',
+    password: 'kiosk123',
+    name: 'Express Kiosk #01',
+    terminalLocation: 'Registrar Main Lobby — Station 1 & 2',
+    badgeLabel: 'Registrar Kiosk Terminal',
+  },
+  {
+    id: 'usr-registrar-01',
+    role: ROLES.REGISTRAR,
+    email: 'registrar@univ.edu.ph',
+    password: 'registrar123',
+    name: 'Ms. Elena Santos',
+    title: 'University Registrar Officer',
+    badgeLabel: 'Registrar Operations',
+  },
+];
+
+export const DOCUMENT_CATALOG = [
+  {
+    id: 'tor',
+    name: 'Official Transcript of Records (TOR)',
+    shortName: 'Official TOR',
+    unitPrice: 350,
+    processingNote: 'Dry-sealed official academic transcript',
+  },
+  {
+    id: 'good-moral',
+    name: 'Certificate of Good Moral Character',
+    shortName: 'Good Moral',
+    unitPrice: 120,
+    processingNote: 'Office of Student Affairs & Registrar verified',
+  },
+  {
+    id: 'coe',
+    name: 'Certificate of Enrollment (COE)',
+    shortName: 'Cert. of Enrollment',
+    unitPrice: 100,
+    processingNote: 'Current semester official enrollment record',
+  },
+  {
+    id: 'diploma',
+    name: 'Certified True Copy of Diploma',
+    shortName: 'Diploma Copy',
+    unitPrice: 500,
+    processingNote: 'Archival-grade certified reproduction',
+  },
+];
+
+export const PAYMENT_METHODS = [
+  { id: 'GCash', label: 'GCash Instant Pay', sub: '0917 ••• 8821' },
+  { id: 'Maya', label: 'Maya Wallet', sub: 'Instant settlement' },
+  { id: 'Card', label: 'Visa / Mastercard', sub: 'Debit or Credit' },
+];
+
+export function createInitialMockState() {
+  const now = Date.now();
+  const dayMs = 24 * 60 * 60 * 1000;
+
+  return {
+    tickets: [
+      {
+        id: 'TKT-2026-8841',
+        studentId: '2022-04189',
+        studentName: 'Juan Dela Cruz',
+        program: 'BS Computer Science — 4th Year',
+        documentType: 'Official Transcript of Records (TOR)',
+        quantity: 2,
+        unitPrice: 350,
+        totalAmount: 700,
+        paymentMethod: 'GCash',
+        claimantType: 'SELF',
+        representativeName: '',
+        authorizationConsent: false,
+        pin: '482-910',
+        status: TICKET_STATUS.ACTIVE,
+        failedAttempts: 0,
+        createdAt: new Date(now - 2 * 60 * 60 * 1000).toISOString(),
+        expiresAt: new Date(now + 28 * dayMs).toISOString(),
+        claimedAt: null,
+        sha256Hash:
+          '9c4f8a21b30d7e6f12ab54c8903d2e1174a8c509f1e2d3b4a5c6d7e8f9a0b1c2',
+      },
+      {
+        id: 'TKT-2026-8842',
+        studentId: '2022-04189',
+        studentName: 'Juan Dela Cruz',
+        program: 'BS Computer Science — 4th Year',
+        documentType: 'Certificate of Good Moral Character',
+        quantity: 1,
+        unitPrice: 120,
+        totalAmount: 120,
+        paymentMethod: 'Maya',
+        claimantType: 'REPRESENTATIVE',
+        representativeName: 'Maria Dela Cruz',
+        authorizationConsent: true,
+        pin: '739-204',
+        status: TICKET_STATUS.ACTIVE,
+        failedAttempts: 0,
+        createdAt: new Date(now - 5 * 60 * 60 * 1000).toISOString(),
+        expiresAt: new Date(now + 29 * dayMs).toISOString(),
+        claimedAt: null,
+        sha256Hash:
+          '3e7d1a904f8c2b615d4e9a0f1c8b7e6d5a4f3c2b1e0d9c8b7a6f5e4d3c2b1a09',
+      },
+      {
+        id: 'TKT-2026-8843',
+        studentId: '2022-04189',
+        studentName: 'Juan Dela Cruz',
+        program: 'BS Computer Science — 4th Year',
+        documentType: 'Certificate of Enrollment (COE)',
+        quantity: 1,
+        unitPrice: 100,
+        totalAmount: 100,
+        paymentMethod: 'GCash',
+        claimantType: 'SELF',
+        representativeName: '',
+        authorizationConsent: false,
+        pin: '516-882',
+        status: TICKET_STATUS.LOCKED,
+        failedAttempts: 3,
+        createdAt: new Date(now - 1 * dayMs).toISOString(),
+        expiresAt: new Date(now + 29 * dayMs).toISOString(),
+        claimedAt: null,
+        sha256Hash:
+          '7a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef',
+      },
+      {
+        id: 'TKT-2026-8844',
+        studentId: '2022-04189',
+        studentName: 'Juan Dela Cruz',
+        program: 'BS Computer Science — 4th Year',
+        documentType: 'Certified True Copy of Diploma',
+        quantity: 1,
+        unitPrice: 500,
+        totalAmount: 500,
+        paymentMethod: 'Card',
+        claimantType: 'SELF',
+        representativeName: '',
+        authorizationConsent: false,
+        pin: '194-305',
+        status: TICKET_STATUS.CLAIMED,
+        failedAttempts: 0,
+        createdAt: new Date(now - 3 * dayMs).toISOString(),
+        expiresAt: new Date(now + 27 * dayMs).toISOString(),
+        claimedAt: new Date(now - 4 * 60 * 60 * 1000).toISOString(),
+        sha256Hash:
+          'f1e2d3c4b5a69788796a5b4c3d2e1f00112233445566778899aabbccddeeff00',
+      },
+      {
+        id: 'TKT-2026-8845',
+        studentId: '2022-04189',
+        studentName: 'Juan Dela Cruz',
+        program: 'BS Computer Science — 4th Year',
+        documentType: 'Certificate of Good Moral Character',
+        quantity: 1,
+        unitPrice: 120,
+        totalAmount: 120,
+        paymentMethod: 'GCash',
+        claimantType: 'SELF',
+        representativeName: '',
+        authorizationConsent: false,
+        pin: '602-118',
+        status: TICKET_STATUS.EXPIRED,
+        failedAttempts: 0,
+        createdAt: new Date(now - 35 * dayMs).toISOString(),
+        expiresAt: new Date(now - 5 * dayMs).toISOString(),
+        claimedAt: null,
+        sha256Hash:
+          '445566778899aabbccddeeff00112233445566778899aabbccddeeff10293847',
+      },
+    ],
+    walkInQueue: [
+      {
+        id: 'wlk-1',
+        queueNumber: 'WLK-001',
+        status: 'SERVING',
+        createdAt: new Date(now - 18 * 60 * 1000).toISOString(),
+        servedAt: new Date(now - 6 * 60 * 1000).toISOString(),
+      },
+      {
+        id: 'wlk-2',
+        queueNumber: 'WLK-002',
+        status: 'WAITING',
+        createdAt: new Date(now - 11 * 60 * 1000).toISOString(),
+        servedAt: null,
+      },
+      {
+        id: 'wlk-3',
+        queueNumber: 'WLK-003',
+        status: 'WAITING',
+        createdAt: new Date(now - 4 * 60 * 1000).toISOString(),
+        servedAt: null,
+      },
+    ],
+    auditLogs: [
+      {
+        id: 'log-4',
+        eventType: 'TICKET_LOCKED',
+        actor: 'Express Kiosk #01',
+        ticketId: 'TKT-2026-8843',
+        details: '3 failed PIN attempts reached; claimant routed to Station 2.',
+        nodeId: 'Primary Node (:4001)',
+        timestamp: new Date(now - 45 * 60 * 1000).toISOString(),
+      },
+      {
+        id: 'log-3',
+        eventType: 'DOCUMENT_PRINTED',
+        actor: 'Express Kiosk #01',
+        ticketId: 'TKT-2026-8844',
+        details: 'Certified True Copy of Diploma printed and QR burned (SELF).',
+        nodeId: 'Primary Node (:4001)',
+        timestamp: new Date(now - 4 * 60 * 60 * 1000).toISOString(),
+      },
+      {
+        id: 'log-2',
+        eventType: 'REQUEST_CREATED',
+        actor: 'Juan Dela Cruz (2022-04189)',
+        ticketId: 'TKT-2026-8842',
+        details: 'Good Moral (x1) paid via Maya — Representative: Maria Dela Cruz.',
+        nodeId: 'Primary Node (:4001)',
+        timestamp: new Date(now - 5 * 60 * 60 * 1000).toISOString(),
+      },
+      {
+        id: 'log-1',
+        eventType: 'REQUEST_CREATED',
+        actor: 'Juan Dela Cruz (2022-04189)',
+        ticketId: 'TKT-2026-8841',
+        details: 'Official TOR (x2) paid via GCash — Self-Claim ticket issued.',
+        nodeId: 'Primary Node (:4001)',
+        timestamp: new Date(now - 2 * 60 * 60 * 1000).toISOString(),
+      },
+    ],
+    walkInCounter: 3,
+  };
+}

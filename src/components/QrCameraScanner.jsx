@@ -1,0 +1,186 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import jsQR from 'jsqr';
+import { Camera, CameraOff, AlertCircle } from 'lucide-react';
+import { SoftButton } from './soft/SoftUI.jsx';
+
+function extractTicketId(rawQrValue) {
+  const trimmed = String(rawQrValue || '').trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (parsed && typeof parsed.ticketId === 'string') {
+      return parsed.ticketId.trim();
+    }
+  } catch {
+    // Plain text Ticket ID
+  }
+  return trimmed;
+}
+
+export default function QrCameraScanner({ onScan }) {
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const streamRef = useRef(null);
+  const rafRef = useRef(null);
+
+  const [isActive, setIsActive] = useState(false);
+  const [isStarting, setIsStarting] = useState(false);
+  const [error, setError] = useState('');
+
+  const stopCamera = useCallback(() => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setIsActive(false);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopCamera();
+    };
+  }, [stopCamera]);
+
+  const scanFrame = useCallback(() => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas || !streamRef.current) return;
+
+    if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const decoded = jsQR(imageData.data, imageData.width, imageData.height, {
+          inversionAttempts: 'dontInvert',
+        });
+
+        if (decoded?.data) {
+          const ticketId = extractTicketId(decoded.data);
+          if (ticketId) {
+            stopCamera();
+            onScan(ticketId);
+            return;
+          }
+        }
+      }
+    }
+
+    rafRef.current = requestAnimationFrame(scanFrame);
+  }, [onScan, stopCamera]);
+
+  const startCamera = async () => {
+    setError('');
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError('Camera access is not supported in this browser or context (requires localhost/HTTPS).');
+      return;
+    }
+
+    setIsStarting(true);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setIsActive(true);
+
+      // Attach stream after video element renders
+      requestAnimationFrame(async () => {
+        if (videoRef.current && streamRef.current) {
+          videoRef.current.srcObject = streamRef.current;
+          try {
+            await videoRef.current.play();
+            rafRef.current = requestAnimationFrame(scanFrame);
+          } catch {
+            setError('Unable to start camera video playback.');
+            stopCamera();
+          }
+        }
+      });
+    } catch (err) {
+      if (err?.name === 'NotAllowedError') {
+        setError('Camera permission denied. Please allow camera access in your browser settings.');
+      } else if (err?.name === 'NotFoundError') {
+        setError('No camera device detected on this machine.');
+      } else {
+        setError(err?.message || 'Unable to access camera.');
+      }
+      stopCamera();
+    } finally {
+      setIsStarting(false);
+    }
+  };
+
+  return (
+    <div className="w-full">
+      {!isActive ? (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white py-6 text-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700">
+            <Camera className="h-6 w-6" />
+          </div>
+          <p className="text-xs font-bold text-slate-800">
+            Scan Student QR Claim Ticket via Camera
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            Point webcam or tablet camera at the student&apos;s QR code
+          </p>
+          <SoftButton
+            variant="primary"
+            onClick={startCamera}
+            disabled={isStarting}
+            className="mt-4 px-5 py-2.5 text-xs"
+          >
+            <Camera className="h-4 w-4" />
+            {isStarting ? 'Requesting Camera…' : 'Access Camera'}
+          </SoftButton>
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-xl border border-slate-300 bg-slate-950">
+          <div className="relative aspect-video w-full overflow-hidden">
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              className="h-full w-full object-cover"
+            />
+            {/* Minimal scanning frame overlay */}
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div className="h-44 w-44 rounded-lg border-2 border-white/85 shadow-[0_0_0_9999px_rgba(15,23,42,0.45)]" />
+            </div>
+            <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between gap-2">
+              <span className="rounded-md bg-slate-900/80 px-2.5 py-1 text-[11px] font-semibold text-white">
+                Scanning for QR code…
+              </span>
+              <SoftButton
+                onClick={stopCamera}
+                className="bg-white/95 px-3 py-1.5 text-xs text-slate-800"
+              >
+                <CameraOff className="h-3.5 w-3.5" />
+                Stop Camera
+              </SoftButton>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <canvas ref={canvasRef} className="hidden" />
+
+      {error && (
+        <div className="mt-3 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-left text-xs font-medium text-rose-700">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+    </div>
+  );
+}

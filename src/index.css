@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+:root {
+  --ui-bg: #f8fafc;
+  --ui-surface: #ffffff;
+  --ui-subtle: #f1f5f9;
+  --ui-border: #e2e8f0;
+  --ui-border-strong: #cbd5e1;
+  --ui-accent: #1e293b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--ui-bg);
+  color: #0f172a;
+  min-height: 100vh;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Minimal Plain Surfaces */
+.soft-card {
+  background: var(--ui-surface);
+  border-radius: 12px;
+  border: 1px solid var(--ui-border);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.soft-card-sm {
+  background: var(--ui-surface);
+  border-radius: 10px;
+  border: 1px solid var(--ui-border);
+}
+
+/* Minimal Subtle Wells & Inputs */
+.soft-inset {
+  background: var(--ui-subtle);
+  border-radius: 10px;
+  border: 1px solid var(--ui-border);
+}
+
+.soft-input {
+  background: var(--ui-surface);
+  border-radius: 8px;
+  border: 1px solid var(--ui-border-strong);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.soft-input:focus {
+  outline: none;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+/* Minimal Flat Buttons */
+.soft-btn {
+  background: var(--ui-surface);
+  border-radius: 8px;
+  border: 1px solid var(--ui-border-strong);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+
+.soft-btn:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.soft-btn:active:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.soft-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.soft-btn-primary {
+  background: #0f172a;
+  color: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #0f172a;
+  transition: background-color 0.15s ease;
+  cursor: pointer;
+}
+
+.soft-btn-primary:hover:not(:disabled) {
+  background: #1e293b;
+}
+
+.soft-btn-primary:active:not(:disabled) {
+  background: #020617;
+}
+
+.soft-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Flat Minimal Pill Badge */
+.soft-pill {
+  border-radius: 9999px;
+}
+
+/* Hide scrollbars cleanly for mobile PWA feel */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Print Layout for Official Document Claiming */
+.print-only {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}
