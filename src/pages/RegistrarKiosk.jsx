@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   QrCode,
   Ticket,
@@ -34,9 +34,10 @@ export default function RegistrarKiosk() {
     lookupTicketForKiosk,
     attemptKioskPinVerification,
     issueWalkInNumber,
-    resetDemoData,
+    refreshData,
   } = useSystem();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [manualId, setManualId] = useState('');
   const [scanResult, setScanResult] = useState(null);
@@ -96,20 +97,32 @@ export default function RegistrarKiosk() {
     return () => clearInterval(tick);
   }, []);
 
-  const handleScanTicketId = (ticketId) => {
-    const clean = String(ticketId || '').trim();
-    if (!clean) return;
-    setManualId(clean);
+  const handleScanTicketId = useCallback(
+    (ticketId) => {
+      const clean = String(ticketId || '').trim();
+      if (!clean) return;
+      setManualId(clean);
 
-    const { ticket, evaluation } = lookupTicketForKiosk(clean);
-    setScanResult({ ticket, evaluation });
+      const { ticket, evaluation } = lookupTicketForKiosk(clean);
+      setScanResult({ ticket, evaluation });
 
-    if (evaluation.allowed && ticket) {
-      setPinModalTicket(ticket);
-      setPinDigits('');
-      setPinFeedback(null);
+      if (evaluation.allowed && ticket) {
+        setPinModalTicket(ticket);
+        setPinDigits('');
+        setPinFeedback(null);
+      }
+    },
+    [lookupTicketForKiosk]
+  );
+
+  // Auto-open ticket if scanned via external camera opening /kiosk?ticket=...
+  useEffect(() => {
+    const ticketParam = searchParams.get('ticket');
+    if (ticketParam) {
+      handleScanTicketId(ticketParam);
+      setSearchParams({}, { replace: true });
     }
-  };
+  }, [searchParams, setSearchParams, handleScanTicketId]);
 
   const handleKeypadPress = (digit) => {
     if (pinDigits.length >= 6) return;
@@ -192,8 +205,8 @@ export default function RegistrarKiosk() {
     <>
       <PrintableDocument ticket={claimedTicketToPrint} />
 
-      <div className="no-print min-h-screen bg-slate-100 px-4 py-5 lg:px-8">
-        <div className="mx-auto max-w-6xl">
+      <div className="no-print min-h-screen bg-slate-100 px-4 py-5 lg:px-6">
+        <div className="w-full">
           {/* Thin Operator Bar Above Kiosk Hardware Frame */}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
@@ -205,9 +218,9 @@ export default function RegistrarKiosk() {
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <SoftButton onClick={resetDemoData} className="px-3 py-1.5 text-xs">
+              <SoftButton onClick={refreshData} className="px-3 py-1.5 text-xs">
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset Mock Data
+                Refresh
               </SoftButton>
               <SoftButton variant="danger" onClick={handleLogout} className="px-3 py-1.5 text-xs">
                 <LogOut className="h-3.5 w-3.5" />
@@ -332,42 +345,48 @@ export default function RegistrarKiosk() {
                 )}
               </SoftInset>
 
-              {/* Simulate Scan Mock Tickets Drawer */}
+              {/* Quick Ticket Lookup from Supabase */}
               <div className="mt-5">
                 <div className="mb-2.5 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500">
-                  <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
-                  <span>Simulate QR Scan (Live Mock Tickets)</span>
+                  <Sparkles className="h-3.5 w-3.5 text-slate-500" />
+                  <span>Recent Tickets ({tickets.length})</span>
                 </div>
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  {tickets.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => handleScanTicketId(t.id)}
-                      className="soft-btn flex flex-col items-start p-3.5 text-left"
-                    >
-                      <div className="flex w-full items-center justify-between gap-2">
-                        <span className="font-mono-code text-xs font-extrabold text-indigo-700">
-                          {t.id}
-                        </span>
-                        <TicketStatusBadge status={t.status} />
-                      </div>
-                      <p className="mt-1.5 line-clamp-1 text-xs font-bold text-slate-700">
-                        {t.documentType}
-                      </p>
-                      <div className="mt-1 flex w-full items-center justify-between text-[11px] text-slate-500">
-                        <span>
-                          {t.claimantType === 'REPRESENTATIVE'
-                            ? `Rep: ${t.representativeName}`
-                            : 'Self-Claim'}
-                        </span>
-                        <span className="font-mono-code font-bold text-slate-600">
-                          PIN: {t.pin}
-                        </span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
+                {tickets.length === 0 ? (
+                  <SoftInset className="p-4 text-center text-xs text-slate-500">
+                    No tickets in Supabase yet. Scan a Student QR code or create a request in the Student Portal.
+                  </SoftInset>
+                ) : (
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    {tickets.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => handleScanTicketId(t.id)}
+                        className="soft-btn flex flex-col items-start p-3.5 text-left"
+                      >
+                        <div className="flex w-full items-center justify-between gap-2">
+                          <span className="font-mono-code text-xs font-extrabold text-indigo-700">
+                            {t.id}
+                          </span>
+                          <TicketStatusBadge status={t.status} />
+                        </div>
+                        <p className="mt-1.5 line-clamp-1 text-xs font-bold text-slate-700">
+                          {t.documentType}
+                        </p>
+                        <div className="mt-1 flex w-full items-center justify-between text-[11px] text-slate-500">
+                          <span>
+                            {t.claimantType === 'REPRESENTATIVE'
+                              ? `Rep: ${t.representativeName}`
+                              : 'Self-Claim'}
+                          </span>
+                          <span className="font-mono-code text-slate-400">
+                            {t.studentId}
+                          </span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </SoftCard>
 

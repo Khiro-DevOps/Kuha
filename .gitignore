@@ -1,4 +1,17 @@
+# Dependencies
+node_modules/
 
-node_modules
-dist
+# Build output
+dist/
+dist-ssr/
+
+# Environment files (keep .env.example tracked)
 .env
+.env.*
+!.env.example
+
+# Deployment & local files
+.vercel
+*.local
+.DS_Store
+Thumbs.db

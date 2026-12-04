@@ -6,6 +6,19 @@ import { SoftButton } from './soft/SoftUI.jsx';
 function extractTicketId(rawQrValue) {
   const trimmed = String(rawQrValue || '').trim();
   if (!trimmed) return '';
+
+  // Support deployment URLs like https://kuha-beta.vercel.app/kiosk?ticket=TKT-2026-8841
+  try {
+    const parsedUrl = new URL(trimmed);
+    const fromQuery =
+      parsedUrl.searchParams.get('ticket') || parsedUrl.searchParams.get('ticketId');
+    if (fromQuery) {
+      return fromQuery.trim();
+    }
+  } catch {
+    // Not a URL; try JSON or plain text
+  }
+
   try {
     const parsed = JSON.parse(trimmed);
     if (parsed && typeof parsed.ticketId === 'string') {

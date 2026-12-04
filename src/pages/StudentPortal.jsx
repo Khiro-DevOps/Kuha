@@ -22,8 +22,9 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSystem } from '../context/SystemContext.jsx';
-import { DOCUMENT_CATALOG, PAYMENT_METHODS } from '../data/mockData.js';
-import { TICKET_STATUS } from '../services/ticketMachine.js';
+import { DOCUMENT_CATALOG, PAYMENT_METHODS } from '../config/constants.js';
+import { buildQrTicketUrl, TICKET_STATUS } from '../services/ticketMachine.js';
+import SidebarLayout from '../components/SidebarLayout.jsx';
 import {
   FailoverBanner,
   SoftButton,
@@ -35,7 +36,7 @@ import {
 
 export default function StudentPortal() {
   const { user, logout } = useAuth();
-  const { tickets, health, createDocumentRequest, resetDemoData } = useSystem();
+  const { tickets, health, createDocumentRequest, refreshData } = useSystem();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState('wallet'); // 'wallet' | 'request'
@@ -252,52 +253,149 @@ export default function StudentPortal() {
   };
 
   return (
-    <div className="min-h-screen pb-24 pt-4">
-      <div className="mx-auto max-w-md px-4">
-        <FailoverBanner health={health} />
+    <>
+      <SidebarLayout
+        sidebarHeader={
+          <div className="border-b border-slate-100 pb-4">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+              <WifiOff className="h-3 w-3" />
+              Offline Wallet Ready
+            </span>
+            <h1 className="mt-2 truncate text-sm font-extrabold text-slate-900">
+              {user?.name || 'Juan Dela Cruz'}
+            </h1>
+            <p className="font-mono-code truncate text-[11px] text-slate-500">
+              {user?.studentId}
+            </p>
+            <p className="truncate text-[11px] text-slate-400">{user?.program}</p>
+          </div>
+        }
+        sidebarNav={
+          <nav className="flex flex-col gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab('wallet')}
+              className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-xs font-bold cursor-pointer transition ${
+                activeTab === 'wallet'
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <Wallet className="h-4 w-4" />
+                My Ticket Wallet
+              </span>
+              <span
+                className={`rounded-full px-2 py-0.5 font-mono-code text-[10px] font-extrabold ${
+                  activeTab === 'wallet'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {ticketStats.active}
+              </span>
+            </button>
 
-        {/* Mobile-First PWA Header */}
-        <header className="soft-card mb-5 flex items-center justify-between gap-3 p-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab('request')}
+              className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-bold cursor-pointer transition ${
+                activeTab === 'request'
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              <PlusCircle className="h-4 w-4" />
+              New Request
+            </button>
+          </nav>
+        }
+        sidebarFooter={
+          <div className="space-y-2">
+            <SoftButton onClick={refreshData} className="w-full py-2 text-xs">
+              <RotateCcw className="h-3.5 w-3.5" />
+              Refresh
+            </SoftButton>
+            <SoftButton variant="danger" onClick={handleLogout} className="w-full py-2 text-xs">
+              <LogOut className="h-3.5 w-3.5" />
+              Sign Out
+            </SoftButton>
+          </div>
+        }
+        mobileHeader={
+          <div className="flex items-center justify-between gap-3 p-3.5">
+            <div className="min-w-0">
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                 <WifiOff className="h-3 w-3" />
                 Offline Wallet Ready
               </span>
+              <h1 className="mt-0.5 truncate text-sm font-extrabold text-slate-900">
+                {user?.name || 'Juan Dela Cruz'}
+              </h1>
+              <p className="font-mono-code truncate text-[11px] text-slate-500">
+                {user?.studentId} · {user?.program}
+              </p>
             </div>
-            <h1 className="mt-1 truncate text-base font-extrabold text-slate-800">
-              {user?.name || 'Juan Dela Cruz'}
-            </h1>
-            <p className="font-mono-code truncate text-[11px] text-slate-500">
-              {user?.studentId} · {user?.program}
-            </p>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={refreshData}
+                title="Refresh tickets"
+                className="soft-btn flex h-9 w-9 items-center justify-center rounded-lg text-slate-500"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Sign out"
+                className="soft-btn flex h-9 w-9 items-center justify-center rounded-lg text-rose-500"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={resetDemoData}
-              title="Reset mock data"
-              className="soft-btn flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:text-indigo-600"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              title="Sign out"
-              className="soft-btn flex h-9 w-9 items-center justify-center rounded-xl text-rose-500 hover:text-rose-700"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
-          </div>
-        </header>
+        }
+        mobileFooter={
+          <nav className="no-print fixed right-0 bottom-3 left-0 z-40 mx-auto max-w-md px-4">
+            <div className="soft-card flex items-center justify-around p-1.5">
+              <button
+                type="button"
+                onClick={() => setActiveTab('wallet')}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-extrabold cursor-pointer transition ${
+                  activeTab === 'wallet'
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <Wallet className="h-4 w-4" />
+                My Wallet
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('request')}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-extrabold cursor-pointer transition ${
+                  activeTab === 'request'
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <PlusCircle className="h-4 w-4" />
+                New Request
+              </button>
+            </div>
+          </nav>
+        }
+      >
+        <FailoverBanner health={health} />
 
         {/* Tab 1: Offline Ticket Wallet */}
         {activeTab === 'wallet' && (
-          <section className="space-y-4">
-            {/* Solid Featured Card: Current / Most Recent Ticket */}
-            {featuredTicket && (
-              <div className="rounded-xl border border-slate-900 bg-slate-900 p-5 text-white">
+          <section className="space-y-6">
+            {/* Top Desktop Grid: Solid Featured Ticket Card + Stats Row */}
+            <div className="grid gap-4 lg:grid-cols-12">
+              {featuredTicket && (
+                <div className="rounded-xl border border-slate-900 bg-slate-900 p-5 text-white lg:col-span-7">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <span className="inline-block rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-200">
@@ -320,10 +418,7 @@ export default function StudentPortal() {
                     className="shrink-0 rounded-lg bg-white p-1.5 cursor-pointer transition hover:opacity-90"
                   >
                     <QRCodeSVG
-                      value={JSON.stringify({
-                        ticketId: featuredTicket.id,
-                        sha256: featuredTicket.sha256Hash.slice(0, 16),
-                      })}
+                      value={buildQrTicketUrl(featuredTicket)}
                       size={68}
                       level="M"
                     />
@@ -362,31 +457,36 @@ export default function StudentPortal() {
             )}
 
             {/* Stats Card Row */}
-            <div className="grid grid-cols-3 gap-2.5">
-              <div className="soft-card-sm p-3 text-center">
+            <div
+              className={`grid grid-cols-3 gap-3 ${
+                featuredTicket ? 'lg:col-span-5' : 'lg:col-span-12'
+              }`}
+            >
+              <div className="soft-card-sm flex flex-col justify-center p-4 text-center">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   Active
                 </p>
-                <p className="font-mono-code mt-1 text-xl font-extrabold text-emerald-700">
+                <p className="font-mono-code mt-1.5 text-2xl font-extrabold text-emerald-700">
                   {ticketStats.active}
                 </p>
               </div>
-              <div className="soft-card-sm p-3 text-center">
+              <div className="soft-card-sm flex flex-col justify-center p-4 text-center">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   Claimed
                 </p>
-                <p className="font-mono-code mt-1 text-xl font-extrabold text-slate-900">
+                <p className="font-mono-code mt-1.5 text-2xl font-extrabold text-slate-900">
                   {ticketStats.claimed}
                 </p>
               </div>
-              <div className="soft-card-sm p-3 text-center">
+              <div className="soft-card-sm flex flex-col justify-center p-4 text-center">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   Locked / Exp
                 </p>
-                <p className="font-mono-code mt-1 text-xl font-extrabold text-rose-600">
+                <p className="font-mono-code mt-1.5 text-2xl font-extrabold text-rose-600">
                   {ticketStats.attention}
                 </p>
               </div>
+            </div>
             </div>
 
             <div className="flex items-center justify-between pt-1">
@@ -401,7 +501,7 @@ export default function StudentPortal() {
                     onClick={() => setWalletFilter(f)}
                     className={`rounded-lg px-2.5 py-1 text-[11px] font-bold cursor-pointer transition ${
                       walletFilter === f
-                        ? 'bg-indigo-600 text-white shadow-sm'
+                        ? 'bg-slate-900 text-white'
                         : 'text-slate-500 hover:text-slate-700'
                     }`}
                   >
@@ -411,8 +511,25 @@ export default function StudentPortal() {
               </div>
             </div>
 
-            {studentTickets.map((ticket) => (
-              <SoftCard key={ticket.id} className="p-5">
+            {studentTickets.length === 0 ? (
+              <SoftCard className="p-8 text-center">
+                <p className="text-sm font-bold text-slate-700">No QR Claim Tickets yet</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Click &ldquo;New Request&rdquo; to request an official registrar document.
+                </p>
+                <SoftButton
+                  variant="primary"
+                  onClick={() => setActiveTab('request')}
+                  className="mt-4 px-5 py-2.5 text-xs"
+                >
+                  <PlusCircle className="h-4 w-4" />
+                  Create Document Request
+                </SoftButton>
+              </SoftCard>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2">
+                {studentTickets.map((ticket) => (
+                  <SoftCard key={ticket.id} className="p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-mono-code text-xs font-bold text-indigo-600">
@@ -461,10 +578,7 @@ export default function StudentPortal() {
                   >
                     <QRCodeSVG
                       id={`qr-svg-${ticket.id}`}
-                      value={JSON.stringify({
-                        ticketId: ticket.id,
-                        sha256: ticket.sha256Hash.slice(0, 16),
-                      })}
+                      value={buildQrTicketUrl(ticket)}
                       size={88}
                       level="M"
                     />
@@ -527,17 +641,19 @@ export default function StudentPortal() {
                   </SoftButton>
                 </div>
               </SoftCard>
-            ))}
+                ))}
+              </div>
+            )}
           </section>
         )}
 
         {/* Tab 2: New Document Request Form */}
         {activeTab === 'request' && (
-          <SoftCard className="p-5">
-            <div className="mb-4 flex items-center gap-2">
-              <FileText className="h-5 w-5 text-indigo-600" />
+          <SoftCard className="p-6">
+            <div className="mb-5 flex items-center gap-2 border-b border-slate-100 pb-4">
+              <FileText className="h-5 w-5 text-slate-800" />
               <div>
-                <h2 className="text-base font-extrabold text-slate-800">
+                <h2 className="text-base font-extrabold text-slate-900">
                   Request Registrar Document
                 </h2>
                 <p className="text-xs text-slate-500">
@@ -546,8 +662,8 @@ export default function StudentPortal() {
               </div>
             </div>
 
-            <form onSubmit={handleOpenCheckout} className="space-y-4">
-              <div>
+            <form onSubmit={handleOpenCheckout} className="grid gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-7">
                 <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">
                   1. Document Type
                 </label>
@@ -559,9 +675,9 @@ export default function StudentPortal() {
                         key={doc.id}
                         type="button"
                         onClick={() => setSelectedDocId(doc.id)}
-                        className={`flex w-full items-center justify-between rounded-2xl p-3.5 text-left transition cursor-pointer ${
+                        className={`flex w-full items-center justify-between rounded-xl p-4 text-left transition cursor-pointer ${
                           selected
-                            ? 'soft-inset ring-2 ring-indigo-500/40'
+                            ? 'soft-inset ring-2 ring-slate-900/20'
                             : 'soft-btn'
                         }`}
                       >
@@ -573,7 +689,7 @@ export default function StudentPortal() {
                             {doc.processingNote}
                           </p>
                         </div>
-                        <span className="font-mono-code ml-3 shrink-0 text-sm font-extrabold text-indigo-700">
+                        <span className="font-mono-code ml-3 shrink-0 text-sm font-extrabold text-slate-900">
                           ₱{doc.unitPrice}
                         </span>
                       </button>
@@ -582,6 +698,7 @@ export default function StudentPortal() {
                 </div>
               </div>
 
+              <div className="space-y-4 lg:col-span-5">
               <div>
                 <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">
                   2. Quantity
@@ -717,40 +834,11 @@ export default function StudentPortal() {
                 <CreditCard className="h-4 w-4" />
                 Proceed to Instant Checkout
               </SoftButton>
+              </div>
             </form>
           </SoftCard>
         )}
-      </div>
-
-      {/* Bottom Mobile PWA Navigation Bar */}
-      <nav className="no-print fixed right-0 bottom-4 left-0 z-40 mx-auto max-w-md px-4">
-        <div className="soft-card flex items-center justify-around p-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab('wallet')}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-2xl py-2.5 text-xs font-extrabold cursor-pointer transition ${
-              activeTab === 'wallet'
-                ? 'soft-inset text-indigo-700'
-                : 'text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <Wallet className="h-4 w-4" />
-            My Wallet
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('request')}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-2xl py-2.5 text-xs font-extrabold cursor-pointer transition ${
-              activeTab === 'request'
-                ? 'soft-inset text-indigo-700'
-                : 'text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <PlusCircle className="h-4 w-4" />
-            New Request
-          </button>
-        </div>
-      </nav>
+      </SidebarLayout>
 
       {/* Full-Screen QR Expand Overlay (High-Contrast for Kiosk Camera) */}
       {expandedTicket && (
@@ -780,10 +868,7 @@ export default function StudentPortal() {
 
             <div className="mt-6 rounded-2xl border-2 border-slate-200 bg-white p-5">
               <QRCodeSVG
-                value={JSON.stringify({
-                  ticketId: expandedTicket.id,
-                  sha256: expandedTicket.sha256Hash.slice(0, 16),
-                })}
+                value={buildQrTicketUrl(expandedTicket)}
                 size={260}
                 level="M"
               />
@@ -888,6 +973,6 @@ export default function StudentPortal() {
           </SoftButton>
         </div>
       </SoftModal>
-    </div>
+    </>
   );
 }

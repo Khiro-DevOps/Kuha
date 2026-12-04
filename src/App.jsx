@@ -2,7 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { SystemProvider } from './context/SystemContext.jsx';
 import Role from './components/Role.jsx';
-import { ROLES } from './data/mockData.js';
+import { ROLES } from './config/constants.js';
 import LoginPage from './pages/LoginPage.jsx';
 import StudentPortal from './pages/StudentPortal.jsx';
 import RegistrarKiosk from './pages/RegistrarKiosk.jsx';

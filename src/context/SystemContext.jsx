@@ -1,6 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { createInitialMockState } from '../data/mockData.js';
-import { MockLocalRepository } from '../services/dataRepository.js';
 import { isSupabaseConfigured } from '../services/supabaseClient.js';
 import { supabaseRepository } from '../services/supabaseRepository.js';
 import { executeWithFailover, NODE_IDS } from '../services/failoverClient.js';
@@ -11,7 +9,6 @@ import {
   verifyPinAndClaim,
 } from '../services/ticketMachine.js';
 
-const localRepository = new MockLocalRepository(createInitialMockState);
 const SystemContext = createContext(null);
 
 const EMPTY_STATE = {
@@ -34,10 +31,10 @@ function makeAuditEntry({ eventType, actor, ticketId = null, details, nodeId }) 
 }
 
 export function SystemProvider({ children }) {
-  const [state, setState] = useState(() =>
-    isSupabaseConfigured ? EMPTY_STATE : localRepository.loadState()
-  );
+  const [state, setState] = useState(EMPTY_STATE);
+  const [isLoading, setIsLoading] = useState(isSupabaseConfigured);
   const stateRef = useRef(state);
+
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
@@ -50,33 +47,33 @@ export function SystemProvider({ children }) {
     lastCheckedAt: new Date().toISOString(),
   });
 
-  // Sync from Supabase Realtime (Phase 2) or Local BroadcastChannel (Phase 1 fallback)
-  useEffect(() => {
-    if (isSupabaseConfigured) {
-      let active = true;
-      const syncFromSupabase = async () => {
-        try {
-          const fresh = await supabaseRepository.fetchAllState();
-          if (active && fresh) {
-            setState(fresh);
-          }
-        } catch {
-          // Keep current state if transient network error occurs
-        }
-      };
+  const refreshData = useCallback(async () => {
+    if (!isSupabaseConfigured) {
+      setIsLoading(false);
+      return;
+    }
+    try {
+      const fresh = await supabaseRepository.fetchAllState();
+      if (fresh) {
+        setState(fresh);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
-      syncFromSupabase();
-      const unsubscribe = supabaseRepository.subscribeRealtime(syncFromSupabase);
-      return () => {
-        active = false;
-        unsubscribe();
-      };
+  useEffect(() => {
+    if (!isSupabaseConfigured) {
+      setIsLoading(false);
+      return undefined;
     }
 
-    return localRepository.subscribe((syncedState) => {
-      setState(syncedState);
-    });
-  }, []);
+    refreshData();
+    const unsubscribe = supabaseRepository.subscribeRealtime(refreshData);
+    return () => {
+      unsubscribe();
+    };
+  }, [refreshData]);
 
   const runResilientMutation = useCallback(
     async (operationName, mutator) => {
@@ -109,16 +106,10 @@ export function SystemProvider({ children }) {
         if (isSupabaseConfigured) {
           await supabaseRepository.insertAuditLog(failoverAudit).catch(() => {});
         }
-        setState((prev) => {
-          const updated = {
-            ...prev,
-            auditLogs: [failoverAudit, ...prev.auditLogs],
-          };
-          if (!isSupabaseConfigured) {
-            localRepository.saveState(updated);
-          }
-          return updated;
-        });
+        setState((prev) => ({
+          ...prev,
+          auditLogs: [failoverAudit, ...prev.auditLogs],
+        }));
       }
 
       return result;
@@ -141,22 +132,14 @@ export function SystemProvider({ children }) {
           nodeId,
         });
 
-        if (isSupabaseConfigured) {
-          await supabaseRepository.insertTicket(newTicket);
-          await supabaseRepository.insertAuditLog(logEntry);
-        }
+        await supabaseRepository.insertTicket(newTicket);
+        await supabaseRepository.insertAuditLog(logEntry);
 
-        setState((prev) => {
-          const next = {
-            ...prev,
-            tickets: [newTicket, ...prev.tickets],
-            auditLogs: [logEntry, ...prev.auditLogs],
-          };
-          if (!isSupabaseConfigured) {
-            localRepository.saveState(next);
-          }
-          return next;
-        });
+        setState((prev) => ({
+          ...prev,
+          tickets: [newTicket, ...prev.tickets],
+          auditLogs: [logEntry, ...prev.auditLogs],
+        }));
 
         return newTicket;
       });
@@ -179,7 +162,7 @@ export function SystemProvider({ children }) {
   const attemptKioskPinVerification = useCallback(
     async (ticketId, enteredPin, actorName = 'Express Kiosk #01') => {
       const response = await runResilientMutation('verify_kiosk_pin', async (nodeId) => {
-        const current = isSupabaseConfigured ? stateRef.current : localRepository.loadState();
+        const current = stateRef.current;
         const target = current.tickets.find(
           (t) => t.id.toUpperCase() === String(ticketId || '').trim().toUpperCase()
         );
@@ -197,11 +180,9 @@ export function SystemProvider({ children }) {
             })
           : null;
 
-        if (isSupabaseConfigured) {
-          await supabaseRepository.updateTicket(outcome.ticket);
-          if (logEntry) {
-            await supabaseRepository.insertAuditLog(logEntry);
-          }
+        await supabaseRepository.updateTicket(outcome.ticket);
+        if (logEntry) {
+          await supabaseRepository.insertAuditLog(logEntry);
         }
 
         const nextTickets = current.tickets.map((t) =>
@@ -209,15 +190,11 @@ export function SystemProvider({ children }) {
         );
         const nextLogs = logEntry ? [logEntry, ...current.auditLogs] : current.auditLogs;
 
-        const nextState = {
+        setState({
           ...current,
           tickets: nextTickets,
           auditLogs: nextLogs,
-        };
-        if (!isSupabaseConfigured) {
-          localRepository.saveState(nextState);
-        }
-        setState(nextState);
+        });
         return outcome;
       });
 
@@ -229,7 +206,7 @@ export function SystemProvider({ children }) {
   const issueWalkInNumber = useCallback(
     async (actorName = 'Express Kiosk #01') => {
       const response = await runResilientMutation('issue_walkin_number', async (nodeId) => {
-        const current = isSupabaseConfigured ? stateRef.current : localRepository.loadState();
+        const current = stateRef.current;
         const nextNum = (current.walkInCounter || current.walkInQueue.length) + 1;
         const queueNumber = `WLK-${String(nextNum).padStart(3, '0')}`;
         const item = {
@@ -247,21 +224,15 @@ export function SystemProvider({ children }) {
           nodeId,
         });
 
-        if (isSupabaseConfigured) {
-          await supabaseRepository.insertWalkIn(item);
-          await supabaseRepository.insertAuditLog(logEntry);
-        }
+        await supabaseRepository.insertWalkIn(item);
+        await supabaseRepository.insertAuditLog(logEntry);
 
-        const nextState = {
+        setState({
           ...current,
           walkInCounter: nextNum,
           walkInQueue: [...current.walkInQueue, item],
           auditLogs: [logEntry, ...current.auditLogs],
-        };
-        if (!isSupabaseConfigured) {
-          localRepository.saveState(nextState);
-        }
-        setState(nextState);
+        });
         return item;
       });
 
@@ -271,9 +242,9 @@ export function SystemProvider({ children }) {
   );
 
   const callNextWalkIn = useCallback(
-    async (actorName = 'Ms. Elena Santos') => {
+    async (actorName = 'Registrar Staff') => {
       const response = await runResilientMutation('call_next_walkin', async (nodeId) => {
-        const current = isSupabaseConfigured ? stateRef.current : localRepository.loadState();
+        const current = stateRef.current;
         const nextWaiting = current.walkInQueue.find((w) => w.status === 'WAITING');
         if (!nextWaiting) return null;
 
@@ -287,13 +258,11 @@ export function SystemProvider({ children }) {
           nodeId,
         });
 
-        if (isSupabaseConfigured) {
-          if (prevServing) {
-            await supabaseRepository.updateWalkInStatus(prevServing.id, 'COMPLETED');
-          }
-          await supabaseRepository.updateWalkInStatus(nextWaiting.id, 'SERVING', servedAt);
-          await supabaseRepository.insertAuditLog(logEntry);
+        if (prevServing) {
+          await supabaseRepository.updateWalkInStatus(prevServing.id, 'COMPLETED');
         }
+        await supabaseRepository.updateWalkInStatus(nextWaiting.id, 'SERVING', servedAt);
+        await supabaseRepository.insertAuditLog(logEntry);
 
         const nextQueue = current.walkInQueue.map((item) => {
           if (item.status === 'SERVING') {
@@ -305,15 +274,11 @@ export function SystemProvider({ children }) {
           return item;
         });
 
-        const nextState = {
+        setState({
           ...current,
           walkInQueue: nextQueue,
           auditLogs: [logEntry, ...current.auditLogs],
-        };
-        if (!isSupabaseConfigured) {
-          localRepository.saveState(nextState);
-        }
-        setState(nextState);
+        });
         return nextWaiting;
       });
 
@@ -323,9 +288,9 @@ export function SystemProvider({ children }) {
   );
 
   const completeWalkIn = useCallback(
-    async (queueId, actorName = 'Ms. Elena Santos') => {
+    async (queueId, actorName = 'Registrar Staff') => {
       const response = await runResilientMutation('complete_walkin', async (nodeId) => {
-        const current = isSupabaseConfigured ? stateRef.current : localRepository.loadState();
+        const current = stateRef.current;
         const target = current.walkInQueue.find((w) => w.id === queueId);
         if (!target) return null;
 
@@ -336,24 +301,18 @@ export function SystemProvider({ children }) {
           nodeId,
         });
 
-        if (isSupabaseConfigured) {
-          await supabaseRepository.updateWalkInStatus(queueId, 'COMPLETED');
-          await supabaseRepository.insertAuditLog(logEntry);
-        }
+        await supabaseRepository.updateWalkInStatus(queueId, 'COMPLETED');
+        await supabaseRepository.insertAuditLog(logEntry);
 
         const nextQueue = current.walkInQueue.map((item) =>
           item.id === queueId ? { ...item, status: 'COMPLETED' } : item
         );
 
-        const nextState = {
+        setState({
           ...current,
           walkInQueue: nextQueue,
           auditLogs: [logEntry, ...current.auditLogs],
-        };
-        if (!isSupabaseConfigured) {
-          localRepository.saveState(nextState);
-        }
-        setState(nextState);
+        });
         return target;
       });
 
@@ -363,9 +322,9 @@ export function SystemProvider({ children }) {
   );
 
   const unlockLockedTicket = useCallback(
-    async (ticketId, actorName = 'Ms. Elena Santos') => {
+    async (ticketId, actorName = 'Registrar Staff') => {
       const response = await runResilientMutation('unlock_ticket', async (nodeId) => {
-        const current = isSupabaseConfigured ? stateRef.current : localRepository.loadState();
+        const current = stateRef.current;
         const target = current.tickets.find((t) => t.id === ticketId);
         if (!target) return null;
 
@@ -378,24 +337,18 @@ export function SystemProvider({ children }) {
           nodeId,
         });
 
-        if (isSupabaseConfigured) {
-          await supabaseRepository.updateTicket(unlocked);
-          await supabaseRepository.insertAuditLog(logEntry);
-        }
+        await supabaseRepository.updateTicket(unlocked);
+        await supabaseRepository.insertAuditLog(logEntry);
 
         const nextTickets = current.tickets.map((t) =>
           t.id === ticketId ? unlocked : t
         );
 
-        const nextState = {
+        setState({
           ...current,
           tickets: nextTickets,
           auditLogs: [logEntry, ...current.auditLogs],
-        };
-        if (!isSupabaseConfigured) {
-          localRepository.saveState(nextState);
-        }
-        setState(nextState);
+        });
         return unlocked;
       });
 
@@ -423,28 +376,12 @@ export function SystemProvider({ children }) {
     }
   }, []);
 
-  const resetDemoData = useCallback(async () => {
-    if (isSupabaseConfigured) {
-      await supabaseRepository.clearOperationalTables();
-      setState(EMPTY_STATE);
-    } else {
-      const fresh = localRepository.resetState();
-      setState(fresh);
-    }
-    setSimulatePrimaryCrash(false);
-    setHealth({
-      activeNode: NODE_IDS.PRIMARY,
-      failoverActive: false,
-      lastLatencyMs: 19,
-      lastCheckedAt: new Date().toISOString(),
-    });
-  }, []);
-
   const value = useMemo(
     () => ({
       tickets: state.tickets,
       walkInQueue: state.walkInQueue,
       auditLogs: state.auditLogs,
+      isLoading,
       health,
       simulatePrimaryCrash,
       togglePrimaryCrash,
@@ -455,10 +392,11 @@ export function SystemProvider({ children }) {
       callNextWalkIn,
       completeWalkIn,
       unlockLockedTicket,
-      resetDemoData,
+      refreshData,
     }),
     [
       state,
+      isLoading,
       health,
       simulatePrimaryCrash,
       togglePrimaryCrash,
@@ -469,7 +407,7 @@ export function SystemProvider({ children }) {
       callNextWalkIn,
       completeWalkIn,
       unlockLockedTicket,
-      resetDemoData,
+      refreshData,
     ]
   );
 

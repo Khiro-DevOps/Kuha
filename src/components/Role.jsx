@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { ROLE_HOME } from '../data/mockData.js';
+import { ROLE_HOME } from '../config/constants.js';
 
 /**
  * Role-based route guard component.

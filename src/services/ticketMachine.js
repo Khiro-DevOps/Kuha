@@ -10,6 +10,17 @@ export const TICKET_STATUS = {
 
 export const MAX_PIN_ATTEMPTS = 3;
 export const TICKET_TTL_DAYS = 30;
+export const DEPLOYMENT_BASE_URL = (
+  import.meta.env?.VITE_APP_URL || 'https://kuha-beta.vercel.app'
+).replace(/\/+$/, '');
+
+export function buildQrTicketUrl(ticket) {
+  if (!ticket) return DEPLOYMENT_BASE_URL;
+  const hashPrefix = String(ticket.sha256Hash || '').slice(0, 16);
+  const params = new URLSearchParams({ ticket: ticket.id });
+  if (hashPrefix) params.set('hash', hashPrefix);
+  return `${DEPLOYMENT_BASE_URL}/kiosk?${params.toString()}`;
+}
 
 export function generatePin() {
   const digits = Array.from({ length: 6 }, () => Math.floor(Math.random() * 10)).join('');

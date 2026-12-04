@@ -23,7 +23,9 @@ create table if not exists public.users (
   title text default '',
   terminal_location text default '',
   badge_label text default '',
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  constraint users_student_email_domain_chk
+    check (role <> 'student' or lower(email) like '%@uspf.edu.ph')
 );
 
 -- 2. TICKETS TABLE (Empty by default — created live by Student Portal)
@@ -150,7 +152,7 @@ insert into public.users (
 values
   (
     'student',
-    'juan.delacruz@univ.edu.ph',
+    'juan.delacruz@uspf.edu.ph',
     'student123',
     'Juan Dela Cruz',
     '2022-04189',
@@ -161,7 +163,7 @@ values
   ),
   (
     'kiosk',
-    'kiosk-01@univ.edu.ph',
+    'kiosk-01@uspf.edu.ph',
     'kiosk123',
     'Express Kiosk #01',
     '',
@@ -172,7 +174,7 @@ values
   ),
   (
     'registrar',
-    'registrar@univ.edu.ph',
+    'registrar@uspf.edu.ph',
     'registrar123',
     'Ms. Elena Santos',
     '',

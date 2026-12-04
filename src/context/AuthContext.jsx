@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { MOCK_USERS, ROLE_HOME } from '../data/mockData.js';
+import { isValidStudentEmail, ROLE_HOME, ROLES, STUDENT_EMAIL_DOMAIN } from '../config/constants.js';
 import { isSupabaseConfigured } from '../services/supabaseClient.js';
 import { supabaseRepository } from '../services/supabaseRepository.js';
 
@@ -33,100 +33,83 @@ export function AuthProvider({ children }) {
   }, []);
 
   /**
-   * Authenticates against Supabase `public.users` when configured,
-   * falling back to local mock accounts when `.env` is not set.
+   * Authenticates strictly against Supabase `public.users`.
    */
   const login = useCallback(
     async (email, password, expectedRole = null) => {
-      if (isSupabaseConfigured) {
-        try {
-          const dbUser = await supabaseRepository.authenticateUser(
-            email,
-            password,
-            expectedRole
-          );
-          if (!dbUser) {
-            return {
-              ok: false,
-              error: 'Invalid credentials for the selected role in Supabase.',
-            };
-          }
-          persistUser(dbUser);
-          return {
-            ok: true,
-            user: dbUser,
-            redirectTo: ROLE_HOME[dbUser.role],
-          };
-        } catch (err) {
-          return {
-            ok: false,
-            error: `Supabase auth error: ${err.message}`,
-          };
-        }
-      }
-
-      const normalizedEmail = String(email || '').trim().toLowerCase();
-      const matched = MOCK_USERS.find(
-        (account) =>
-          account.email.toLowerCase() === normalizedEmail &&
-          account.password === password &&
-          (!expectedRole || account.role === expectedRole)
-      );
-
-      if (!matched) {
+      if (!isSupabaseConfigured) {
         return {
           ok: false,
-          error: 'Invalid credentials for the selected role. Use one of the demo accounts below.',
+          error:
+            'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.',
         };
       }
 
-      const { password: _hidden, ...safeUser } = matched;
-      persistUser(safeUser);
-      return {
-        ok: true,
-        user: safeUser,
-        redirectTo: ROLE_HOME[safeUser.role],
-      };
+      if (expectedRole === ROLES.STUDENT && !isValidStudentEmail(email)) {
+        return {
+          ok: false,
+          error: `Student login requires a valid ${STUDENT_EMAIL_DOMAIN} email address.`,
+        };
+      }
+
+      try {
+        const dbUser = await supabaseRepository.authenticateUser(
+          email,
+          password,
+          expectedRole
+        );
+        if (!dbUser) {
+          return {
+            ok: false,
+            error: 'Invalid email, password, or role.',
+          };
+        }
+        persistUser(dbUser);
+        return {
+          ok: true,
+          user: dbUser,
+          redirectTo: ROLE_HOME[dbUser.role],
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          error: `Authentication error: ${err.message}`,
+        };
+      }
     },
     [persistUser]
   );
 
-  const loginAsDemoRole = useCallback(
+  const loginByRole = useCallback(
     async (role) => {
-      if (isSupabaseConfigured) {
-        try {
-          const dbUser = await supabaseRepository.findUserByRole(role);
-          if (!dbUser) {
-            return {
-              ok: false,
-              error: `No '${role}' user found in Supabase public.users. Run supabase/schema.sql first.`,
-            };
-          }
-          persistUser(dbUser);
-          return {
-            ok: true,
-            user: dbUser,
-            redirectTo: ROLE_HOME[dbUser.role],
-          };
-        } catch (err) {
-          return {
-            ok: false,
-            error: `Supabase lookup error: ${err.message}`,
-          };
-        }
+      if (!isSupabaseConfigured) {
+        return {
+          ok: false,
+          error:
+            'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.',
+        };
       }
 
-      const matched = MOCK_USERS.find((account) => account.role === role);
-      if (!matched) {
-        return { ok: false, error: 'Unknown role.' };
+      try {
+        const dbUser = await supabaseRepository.findUserByRole(role);
+        if (!dbUser) {
+          return {
+            ok: false,
+            error: `No '${role}' account found in Supabase public.users. Run supabase/schema.sql first.`,
+          };
+        }
+        persistUser(dbUser);
+        return {
+          ok: true,
+          user: dbUser,
+          redirectTo: ROLE_HOME[dbUser.role],
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          error: `Supabase lookup error: ${err.message}`,
+        };
       }
-      const { password: _hidden, ...safeUser } = matched;
-      persistUser(safeUser);
-      return {
-        ok: true,
-        user: safeUser,
-        redirectTo: ROLE_HOME[safeUser.role],
-      };
     },
     [persistUser]
   );
@@ -142,10 +125,10 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(user),
       homeRoute: user ? ROLE_HOME[user.role] : '/',
       login,
-      loginAsDemoRole,
+      loginByRole,
       logout,
     }),
-    [user, login, loginAsDemoRole, logout]
+    [user, login, loginByRole, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
