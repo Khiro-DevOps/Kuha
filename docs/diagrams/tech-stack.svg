@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="Kuha Technology Stack with Official Logos">
+  <title>Kuha Technology Stack</title>
+  <defs>
+    <style>
+      .title { font-family: Georgia, 'Instrument Serif', serif; font-size: 24px; fill: #0F172A; }
+      .subtitle { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; font-size: 12px; fill: #64748B; }
+      .cat { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; fill: #64748B; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 600; }
+      .name { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; font-size: 13px; fill: #0F172A; font-weight: 700; }
+      .ver { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; fill: #475569; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="960" height="460" fill="#FAFAFA"/>
+  <rect x="16" y="16" width="928" height="428" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="40" y="56" class="title">Kuha — Technology Stack</text>
+  <text x="40" y="76" class="subtitle">Verified dependencies from package.json, Vite PWA config, Web Crypto API, and Supabase</text>
+  <line x1="40" y1="92" x2="920" y2="92" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- ROW 1: FRONTEND & STYLING -->
+  <text x="40" y="116" class="cat">Frontend, Routing &amp; Styling</text>
+
+  <!-- Vite -->
+  <rect x="40" y="128" width="208" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <g transform="translate(56, 148)">
+    <polygon points="16,2 30,6 18,30 4,6" fill="#646CFF" opacity="0.2" stroke="#646CFF" stroke-width="1.5"/>
+    <polygon points="18,2 10,16 17,16 14,29 24,13 17,13" fill="#4F46E5"/>
+  </g>
+  <text x="100" y="160" class="name">Vite</text>
+  <text x="100" y="178" class="ver">v6.2 · HMR &amp; Bundler</text>
+
+  <!-- React -->
+  <rect x="264" y="128" width="208" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <g transform="translate(280, 148)">
+    <circle cx="16" cy="16" r="3" fill="#0EA5E9"/>
+    <ellipse cx="16" cy="16" rx="14" ry="5.5" fill="none" stroke="#0EA5E9" stroke-width="1.5"/>
+    <ellipse cx="16" cy="16" rx="14" ry="5.5" fill="none" stroke="#0EA5E9" stroke-width="1.5" transform="rotate(60 16 16)"/>
+    <ellipse cx="16" cy="16" rx="14" ry="5.5" fill="none" stroke="#0EA5E9" stroke-width="1.5" transform="rotate(120 16 16)"/>
+  </g>
+  <text x="324" y="160" class="name">React (JSX)</text>
+  <text x="324" y="178" class="ver">v19.0 · Hooks &amp; Context</text>
+
+  <!-- Tailwind CSS -->
+  <rect x="488" y="128" width="208" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <g transform="translate(504, 152)">
+    <path d="M8 10c1.5-5 4.5-7.5 9-7.5 6 0 7 4.5 10 5.5 2 .7 3.8 0 5.5-2-1.5 5-4.5 7.5-9 7.5-6 0-7-4.5-10-5.5-2-.7-3.8 0-5.5 2zM0 19c1.5-5 4.5-7.5 9-7.5 6 0 7 4.5 10 5.5 2 .7 3.8 0 5.5-2-1.5 5-4.5 7.5-9 7.5-6 0-7-4.5-10-5.5-2-.7-3.8 0-5.5 2z" fill="#06B6D4"/>
+  </g>
+  <text x="548" y="160" class="name">Tailwind CSS</text>
+  <text x="548" y="178" class="ver">v4.0 · Minimal Plain UI</text>
+
+  <!-- React Router -->
+  <rect x="712" y="128" width="208" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <g transform="translate(728, 148)">
+    <circle cx="8" cy="16" r="4" fill="#0F172A"/>
+    <circle cx="24" cy="8" r="4" fill="#4F46E5"/>
+    <circle cx="24" cy="24" r="4" fill="#0F172A"/>
+    <line x1="12" y1="14" x2="20" y2="10" stroke="#0F172A" stroke-width="1.5"/>
+    <line x1="12" y1="18" x2="20" y2="22" stroke="#0F172A" stroke-width="1.5"/>
+  </g>
+  <text x="772" y="160" class="name">React Router</text>
+  <text x="772" y="178" class="ver">v7.2 · Role Guard</text>
+
+  <!-- ROW 2: PWA, QR & BACKEND -->
+  <text x="40" y="232" class="cat">PWA, QR Hardware &amp; Backend Infrastructure</text>
+
+  <!-- Supabase -->
+  <rect x="40" y="244" width="208" height="72" rx="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="1"/>
+  <g transform="translate(56, 264)">
+    <path d="M18 2L6 18h10l-2 12 12-16H16l2-12z" fill="#10B981" stroke="#059669" stroke-width="1"/>
+  </g>
+  <text x="100" y="276" class="name">Supabase</text>
+  <text x="100" y="294" class="ver">Postgres · RLS · Realtime</text>
+
+  <!-- Vite PWA -->
+  <rect x="264" y="244" width="208" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <g transform="translate(280, 264)">
+    <rect x="6" y="2" width="20" height="28" rx="4" fill="none" stroke="#4F46E5" stroke-width="1.8"/>
+    <line x1="12" y1="26" x2="20" y2="26" stroke="#4F46E5" stroke-width="1.8"/>
+    <circle cx="16" cy="14" r="3" fill="#4F46E5"/>
+  </g>
+  <text x="324" y="276" class="name">Vite PWA</text>
+  <text x="324" y="294" class="ver">Workbox · Offline SW</text>
+
+  <!-- QR Stack -->
+  <rect x="488" y="244" width="208" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <g transform="translate(504, 264)">
+    <rect x="2" y="2" width="11" height="11" rx="2" fill="none" stroke="#0F172A" stroke-width="1.8"/>
+    <rect x="19" y="2" width="11" height="11" rx="2" fill="none" stroke="#0F172A" stroke-width="1.8"/>
+    <rect x="2" y="19" width="11" height="11" rx="2" fill="none" stroke="#0F172A" stroke-width="1.8"/>
+    <rect x="19" y="19" width="5" height="5" fill="#4F46E5"/>
+    <rect x="25" y="25" width="5" height="5" fill="#0F172A"/>
+  </g>
+  <text x="548" y="276" class="name">qrcode.react + jsQR</text>
+  <text x="548" y="294" class="ver">QR Gen &amp; Camera Scan</text>
+
+  <!-- Vercel -->
+  <rect x="712" y="244" width="208" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <g transform="translate(728, 266)">
+    <polygon points="16,2 30,26 2,26" fill="#0F172A"/>
+  </g>
+  <text x="772" y="276" class="name">Vercel</text>
+  <text x="772" y="294" class="ver">kuha-beta.vercel.app</text>
+
+  <!-- ROW 3: SECURITY & QUALITY -->
+  <text x="40" y="348" class="cat">Cryptography, Testing &amp; Static Analysis</text>
+
+  <!-- Web Crypto API -->
+  <rect x="40" y="360" width="280" height="64" rx="8" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1"/>
+  <g transform="translate(56, 376)">
+    <rect x="5" y="13" width="22" height="15" rx="3" fill="none" stroke="#4F46E5" stroke-width="1.8"/>
+    <path d="M10 13V9a6 6 0 0 1 12 0v4" fill="none" stroke="#4F46E5" stroke-width="1.8"/>
+    <circle cx="16" cy="20" r="2" fill="#4F46E5"/>
+  </g>
+  <text x="100" y="388" class="name">Native Web Crypto API</text>
+  <text x="100" y="406" class="ver">AES-256-GCM · RSA-OAEP · SHA-256</text>
+
+  <!-- Vitest -->
+  <rect x="340" y="360" width="280" height="64" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <g transform="translate(356, 376)">
+    <path d="M4 16l8 8L28 6" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="400" y="388" class="name">Vitest</text>
+  <text x="400" y="406" class="ver">v3.0 · 10/10 Unit Tests Passing</text>
+
+  <!-- Oxlint -->
+  <rect x="640" y="360" width="280" height="64" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <g transform="translate(656, 376)">
+    <circle cx="16" cy="16" r="11" fill="none" stroke="#0F172A" stroke-width="1.8"/>
+    <path d="M11 16l3.5 3.5L21 13" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="700" y="388" class="name">Oxlint</text>
+  <text x="700" y="406" class="ver">v0.16 · 0 Warnings, 0 Errors</text>
+</svg>

@@ -2,7 +2,6 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Printer,
-  Users,
   LockOpen,
   FileSearch,
   Activity,
@@ -20,11 +19,10 @@ import { FailoverBanner, SoftButton } from '../../components/soft/SoftUI.jsx';
 
 export default function RegistrarLayout() {
   const { user, logout } = useAuth();
-  const { tickets, walkInQueue, health, refreshData } = useSystem();
+  const { tickets, health, refreshData } = useSystem();
   const navigate = useNavigate();
 
   const lockedCount = tickets.filter((t) => t.status === TICKET_STATUS.LOCKED).length;
-  const activeWalkInCount = walkInQueue.filter((w) => w.status !== 'COMPLETED').length;
   const printedCount = tickets.filter(
     (t) =>
       t.status === TICKET_STATUS.CLAIMED || t.status === TICKET_STATUS.CLAIMED_BY_REP
@@ -37,12 +35,6 @@ export default function RegistrarLayout() {
       label: 'Station 1 · Prints',
       icon: Printer,
       badge: printedCount,
-    },
-    {
-      to: '/registrar/station-2',
-      label: 'Station 2 · Walk-In',
-      icon: Users,
-      badge: activeWalkInCount,
     },
     {
       to: '/registrar/locked',

@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import {
   Printer,
-  Users,
   LockOpen,
   FileSearch,
   Activity,
@@ -13,7 +12,7 @@ import { TICKET_STATUS } from '../../services/ticketMachine.js';
 import { SoftCard, SoftInset } from '../../components/soft/SoftUI.jsx';
 
 export default function OverviewPage() {
-  const { tickets, walkInQueue, auditLogs, health } = useSystem();
+  const { tickets, auditLogs, health } = useSystem();
 
   const activeCount = tickets.filter((t) => t.status === TICKET_STATUS.ACTIVE).length;
   const printedCount = tickets.filter(
@@ -21,12 +20,10 @@ export default function OverviewPage() {
       t.status === TICKET_STATUS.CLAIMED || t.status === TICKET_STATUS.CLAIMED_BY_REP
   ).length;
   const lockedCount = tickets.filter((t) => t.status === TICKET_STATUS.LOCKED).length;
-  const waitingWalkIns = walkInQueue.filter((w) => w.status !== 'COMPLETED').length;
 
   const stats = [
     { label: 'Active QR Tickets', value: activeCount, icon: Ticket, tone: 'text-emerald-700' },
     { label: 'Station 1 Printed', value: printedCount, icon: Printer, tone: 'text-slate-900' },
-    { label: 'Station 2 Queue', value: waitingWalkIns, icon: Users, tone: 'text-amber-700' },
     { label: 'Locked Tickets', value: lockedCount, icon: LockOpen, tone: 'text-rose-600' },
   ];
 
@@ -36,12 +33,6 @@ export default function OverviewPage() {
       title: 'Station 1 · Express Kiosk Prints',
       desc: 'View live log of self-claim and representative printed documents.',
       icon: Printer,
-    },
-    {
-      to: '/registrar/station-2',
-      title: 'Station 2 · Walk-In Counter Queue',
-      desc: 'Call next walk-in numbers and mark counter service completed.',
-      icon: Users,
     },
     {
       to: '/registrar/locked',
@@ -68,12 +59,12 @@ export default function OverviewPage() {
       <div>
         <h1 className="text-xl font-extrabold text-slate-900">Registrar Overview</h1>
         <p className="mt-0.5 text-xs text-slate-500">
-          Live operational snapshot across Station 1 Express Kiosk, Station 2 Counter, and Failover Nodes.
+          Live operational snapshot across Express Kiosk Prints, Locked Tickets, and Failover Nodes.
         </p>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-3">
         {stats.map(({ label, value, icon: Icon, tone }) => (
           <SoftCard key={label} className="p-4">
             <div className="flex items-center justify-between">

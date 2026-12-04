@@ -13,9 +13,7 @@ const SystemContext = createContext(null);
 
 const EMPTY_STATE = {
   tickets: [],
-  walkInQueue: [],
   auditLogs: [],
-  walkInCounter: 0,
 };
 
 function makeAuditEntry({ eventType, actor, ticketId = null, details, nodeId }) {
@@ -203,124 +201,6 @@ export function SystemProvider({ children }) {
     [runResilientMutation]
   );
 
-  const issueWalkInNumber = useCallback(
-    async (actorName = 'Express Kiosk #01') => {
-      const response = await runResilientMutation('issue_walkin_number', async (nodeId) => {
-        const current = stateRef.current;
-        const nextNum = (current.walkInCounter || current.walkInQueue.length) + 1;
-        const queueNumber = `WLK-${String(nextNum).padStart(3, '0')}`;
-        const item = {
-          id: `wlk-${Date.now()}`,
-          queueNumber,
-          status: 'WAITING',
-          createdAt: new Date().toISOString(),
-          servedAt: null,
-        };
-
-        const logEntry = makeAuditEntry({
-          eventType: 'WALKIN_ISSUED',
-          actor: actorName,
-          details: `Issued Station 2 Walk-In queue slip ${queueNumber}.`,
-          nodeId,
-        });
-
-        await supabaseRepository.insertWalkIn(item);
-        await supabaseRepository.insertAuditLog(logEntry);
-
-        setState({
-          ...current,
-          walkInCounter: nextNum,
-          walkInQueue: [...current.walkInQueue, item],
-          auditLogs: [logEntry, ...current.auditLogs],
-        });
-        return item;
-      });
-
-      return response.data;
-    },
-    [runResilientMutation]
-  );
-
-  const callNextWalkIn = useCallback(
-    async (actorName = 'Registrar Staff') => {
-      const response = await runResilientMutation('call_next_walkin', async (nodeId) => {
-        const current = stateRef.current;
-        const nextWaiting = current.walkInQueue.find((w) => w.status === 'WAITING');
-        if (!nextWaiting) return null;
-
-        const prevServing = current.walkInQueue.find((w) => w.status === 'SERVING');
-        const servedAt = new Date().toISOString();
-
-        const logEntry = makeAuditEntry({
-          eventType: 'WALKIN_CALLED',
-          actor: actorName,
-          details: `Station 2 called ${nextWaiting.queueNumber} to Registrar Counter.`,
-          nodeId,
-        });
-
-        if (prevServing) {
-          await supabaseRepository.updateWalkInStatus(prevServing.id, 'COMPLETED');
-        }
-        await supabaseRepository.updateWalkInStatus(nextWaiting.id, 'SERVING', servedAt);
-        await supabaseRepository.insertAuditLog(logEntry);
-
-        const nextQueue = current.walkInQueue.map((item) => {
-          if (item.status === 'SERVING') {
-            return { ...item, status: 'COMPLETED' };
-          }
-          if (item.id === nextWaiting.id) {
-            return { ...item, status: 'SERVING', servedAt };
-          }
-          return item;
-        });
-
-        setState({
-          ...current,
-          walkInQueue: nextQueue,
-          auditLogs: [logEntry, ...current.auditLogs],
-        });
-        return nextWaiting;
-      });
-
-      return response.data;
-    },
-    [runResilientMutation]
-  );
-
-  const completeWalkIn = useCallback(
-    async (queueId, actorName = 'Registrar Staff') => {
-      const response = await runResilientMutation('complete_walkin', async (nodeId) => {
-        const current = stateRef.current;
-        const target = current.walkInQueue.find((w) => w.id === queueId);
-        if (!target) return null;
-
-        const logEntry = makeAuditEntry({
-          eventType: 'WALKIN_COMPLETED',
-          actor: actorName,
-          details: `Completed Station 2 service for ${target.queueNumber}.`,
-          nodeId,
-        });
-
-        await supabaseRepository.updateWalkInStatus(queueId, 'COMPLETED');
-        await supabaseRepository.insertAuditLog(logEntry);
-
-        const nextQueue = current.walkInQueue.map((item) =>
-          item.id === queueId ? { ...item, status: 'COMPLETED' } : item
-        );
-
-        setState({
-          ...current,
-          walkInQueue: nextQueue,
-          auditLogs: [logEntry, ...current.auditLogs],
-        });
-        return target;
-      });
-
-      return response.data;
-    },
-    [runResilientMutation]
-  );
-
   const unlockLockedTicket = useCallback(
     async (ticketId, actorName = 'Registrar Staff') => {
       const response = await runResilientMutation('unlock_ticket', async (nodeId) => {
@@ -379,7 +259,6 @@ export function SystemProvider({ children }) {
   const value = useMemo(
     () => ({
       tickets: state.tickets,
-      walkInQueue: state.walkInQueue,
       auditLogs: state.auditLogs,
       isLoading,
       health,
@@ -388,9 +267,6 @@ export function SystemProvider({ children }) {
       createDocumentRequest,
       lookupTicketForKiosk,
       attemptKioskPinVerification,
-      issueWalkInNumber,
-      callNextWalkIn,
-      completeWalkIn,
       unlockLockedTicket,
       refreshData,
     }),
@@ -403,9 +279,6 @@ export function SystemProvider({ children }) {
       createDocumentRequest,
       lookupTicketForKiosk,
       attemptKioskPinVerification,
-      issueWalkInNumber,
-      callNextWalkIn,
-      completeWalkIn,
       unlockLockedTicket,
       refreshData,
     ]

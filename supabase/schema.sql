@@ -3,7 +3,7 @@
 -- ============================================================================
 -- Run this entire file once in the Supabase SQL Editor.
 -- Includes:
---   1. Core tables: users, tickets, walkin_queue, audit_logs
+--   1. Core tables: users, tickets, audit_logs
 --   2. Row Level Security (RLS) policies for Hackathon MVP access
 --   3. Supabase Realtime publication for live cross-device sync
 --   4. Seed data for USERS ONLY (Student, Kiosk, Registrar) — no tickets/codes
@@ -51,16 +51,7 @@ create table if not exists public.tickets (
   claimed_at timestamptz
 );
 
--- 3. WALK-IN QUEUE TABLE (Empty by default — created live by Kiosk Station 2)
-create table if not exists public.walkin_queue (
-  id text primary key,
-  queue_number text unique not null,
-  status text not null check (status in ('WAITING', 'SERVING', 'COMPLETED')),
-  created_at timestamptz not null default now(),
-  served_at timestamptz
-);
-
--- 4. AUDIT LOGS TABLE (Empty by default — created live by system events)
+-- 3. AUDIT LOGS TABLE (Empty by default — created live by system events)
 create table if not exists public.audit_logs (
   id text primary key,
   event_type text not null,
@@ -74,7 +65,6 @@ create table if not exists public.audit_logs (
 -- Indexes for fast Kiosk & Registrar queries
 create index if not exists idx_tickets_status on public.tickets (status);
 create index if not exists idx_tickets_created_at on public.tickets (created_at desc);
-create index if not exists idx_walkin_status on public.walkin_queue (status, created_at asc);
 create index if not exists idx_audit_created_at on public.audit_logs (created_at desc);
 
 -- ============================================================================
@@ -82,7 +72,6 @@ create index if not exists idx_audit_created_at on public.audit_logs (created_at
 -- ============================================================================
 alter table public.users enable row level security;
 alter table public.tickets enable row level security;
-alter table public.walkin_queue enable row level security;
 alter table public.audit_logs enable row level security;
 
 drop policy if exists "Allow anon read users" on public.users;
@@ -93,12 +82,6 @@ create policy "Allow anon read users"
 drop policy if exists "Allow anon full access tickets" on public.tickets;
 create policy "Allow anon full access tickets"
   on public.tickets for all
-  using (true)
-  with check (true);
-
-drop policy if exists "Allow anon full access walkin_queue" on public.walkin_queue;
-create policy "Allow anon full access walkin_queue"
-  on public.walkin_queue for all
   using (true)
   with check (true);
 
@@ -122,13 +105,6 @@ begin
 
   if not exists (
     select 1 from pg_publication_tables
-    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'walkin_queue'
-  ) then
-    alter publication supabase_realtime add table public.walkin_queue;
-  end if;
-
-  if not exists (
-    select 1 from pg_publication_tables
     where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'audit_logs'
   ) then
     alter publication supabase_realtime add table public.audit_logs;
@@ -136,7 +112,7 @@ begin
 end $$;
 
 -- ============================================================================
--- SEED DATA: USERS ONLY (No QR codes, tickets, walk-in numbers, or logs)
+-- SEED DATA: USERS ONLY (No QR codes, tickets, or logs)
 -- ============================================================================
 insert into public.users (
   role,

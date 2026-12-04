@@ -20,7 +20,7 @@ export function SoftButton({
     variant === 'primary'
       ? 'soft-btn-primary'
       : variant === 'danger'
-        ? 'soft-btn text-rose-600 font-semibold hover:text-rose-700'
+        ? 'soft-btn-danger font-semibold'
         : variant === 'success'
           ? 'soft-btn text-emerald-700 font-semibold hover:text-emerald-800'
           : 'soft-btn text-slate-700 font-semibold';
@@ -98,12 +98,14 @@ export function FailoverBanner({ health }) {
   );
 }
 
-export function SoftModal({ open, onClose, title, subtitle, children }) {
+export function SoftModal({ open, onClose, title, subtitle, children, backdrop = null }) {
   if (!open) return null;
 
   return (
     <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-4 backdrop-blur-sm">
-      <div className="soft-card relative w-full max-w-md animate-in fade-in zoom-in-95 p-6">
+      {/* Optional layer rendered above the dimmed backdrop but directly behind the modal card */}
+      {backdrop}
+      <div className="soft-card relative z-10 w-full max-w-md animate-in fade-in zoom-in-95 p-6">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
             <h3 className="text-lg font-extrabold text-slate-800">{title}</h3>

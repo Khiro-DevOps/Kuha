@@ -354,7 +354,7 @@ export default function StudentPortal() {
                 type="button"
                 onClick={handleLogout}
                 title="Sign out"
-                className="soft-btn flex h-9 w-9 items-center justify-center rounded-lg text-rose-500"
+                className="soft-btn-danger flex h-9 w-9 items-center justify-center rounded-lg"
               >
                 <LogOut className="h-4 w-4" />
               </button>

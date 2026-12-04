@@ -51,16 +51,6 @@ function mapTicketToDb(ticket) {
   };
 }
 
-function mapWalkInFromDb(row) {
-  return {
-    id: row.id,
-    queueNumber: row.queue_number,
-    status: row.status,
-    createdAt: row.created_at,
-    servedAt: row.served_at || null,
-  };
-}
-
 function mapAuditFromDb(row) {
   return {
     id: row.id,
@@ -122,27 +112,17 @@ export const supabaseRepository = {
   async fetchAllState() {
     if (!supabase) return null;
 
-    const [ticketsRes, walkInRes, logsRes] = await Promise.all([
+    const [ticketsRes, logsRes] = await Promise.all([
       supabase.from('tickets').select('*').order('created_at', { ascending: false }),
-      supabase.from('walkin_queue').select('*').order('created_at', { ascending: true }),
       supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(200),
     ]);
 
     if (ticketsRes.error) throw new Error(ticketsRes.error.message);
-    if (walkInRes.error) throw new Error(walkInRes.error.message);
     if (logsRes.error) throw new Error(logsRes.error.message);
-
-    const walkInQueue = (walkInRes.data || []).map(mapWalkInFromDb);
-    const maxCounter = walkInQueue.reduce((max, item) => {
-      const parsed = Number(String(item.queueNumber || '').replace(/\D/g, ''));
-      return Number.isFinite(parsed) ? Math.max(max, parsed) : max;
-    }, 0);
 
     return {
       tickets: (ticketsRes.data || []).map(mapTicketFromDb),
-      walkInQueue,
       auditLogs: (logsRes.data || []).map(mapAuditFromDb),
-      walkInCounter: maxCounter,
     };
   },
 
@@ -168,29 +148,6 @@ export const supabaseRepository = {
     return ticket;
   },
 
-  async insertWalkIn(item) {
-    if (!supabase) return item;
-    const { error } = await supabase.from('walkin_queue').insert({
-      id: item.id,
-      queue_number: item.queueNumber,
-      status: item.status,
-      created_at: item.createdAt,
-      served_at: item.servedAt || null,
-    });
-    if (error) throw new Error(error.message);
-    return item;
-  },
-
-  async updateWalkInStatus(id, status, servedAt = undefined) {
-    if (!supabase) return;
-    const patch = { status };
-    if (servedAt !== undefined) {
-      patch.served_at = servedAt;
-    }
-    const { error } = await supabase.from('walkin_queue').update(patch).eq('id', id);
-    if (error) throw new Error(error.message);
-  },
-
   async insertAuditLog(log) {
     if (!supabase) return log;
     const { error } = await supabase.from('audit_logs').insert({
@@ -210,7 +167,6 @@ export const supabaseRepository = {
     if (!supabase) return;
     await Promise.all([
       supabase.from('tickets').delete().neq('id', ''),
-      supabase.from('walkin_queue').delete().neq('id', ''),
       supabase.from('audit_logs').delete().neq('id', ''),
     ]);
   },
@@ -223,11 +179,6 @@ export const supabaseRepository = {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'tickets' },
-        () => onChange()
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'walkin_queue' },
         () => onChange()
       )
       .on(

@@ -9,7 +9,6 @@ import RegistrarKiosk from './pages/RegistrarKiosk.jsx';
 import RegistrarLayout from './pages/registrar/RegistrarLayout.jsx';
 import OverviewPage from './pages/registrar/OverviewPage.jsx';
 import Station1FeedPage from './pages/registrar/Station1FeedPage.jsx';
-import Station2QueuePage from './pages/registrar/Station2QueuePage.jsx';
 import LockedTicketsPage from './pages/registrar/LockedTicketsPage.jsx';
 import AuditLogsPage from './pages/registrar/AuditLogsPage.jsx';
 import SystemHealthPage from './pages/registrar/SystemHealthPage.jsx';
@@ -40,7 +39,6 @@ export default function App() {
             >
               <Route index element={<OverviewPage />} />
               <Route path="station-1" element={<Station1FeedPage />} />
-              <Route path="station-2" element={<Station2QueuePage />} />
               <Route path="locked" element={<LockedTicketsPage />} />
               <Route path="audit" element={<AuditLogsPage />} />
               <Route path="health" element={<SystemHealthPage />} />

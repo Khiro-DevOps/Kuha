@@ -135,9 +135,9 @@ export default function QrCameraScanner({ onScan }) {
   };
 
   return (
-    <div className="w-full">
+    <div className="flex w-full flex-1 flex-col">
       {!isActive ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white py-6 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white px-4 py-6 text-center">
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700">
             <Camera className="h-6 w-6" />
           </div>
