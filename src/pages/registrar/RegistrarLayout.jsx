@@ -71,7 +71,7 @@ export default function RegistrarLayout() {
         <ShieldCheck className="h-5 w-5" />
       </div>
       <div className="min-w-0">
-        <p className="truncate text-sm font-extrabold text-slate-900">Registrar Ops</p>
+        <p className="truncate text-sm font-extrabold text-slate-900">Kuha Registrar</p>
         <p className="truncate text-[11px] text-slate-500">
           {user?.name || 'Ms. Elena Santos'}
         </p>
@@ -145,7 +145,7 @@ export default function RegistrarLayout() {
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
                 <ShieldCheck className="h-4 w-4" />
               </div>
-              <span className="text-sm font-extrabold text-slate-900">Registrar Ops</span>
+              <span className="text-sm font-extrabold text-slate-900">Kuha Registrar</span>
             </div>
             <div className="flex items-center gap-1.5">
               <SoftButton onClick={refreshData} className="px-2.5 py-1.5 text-xs">

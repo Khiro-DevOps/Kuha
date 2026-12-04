@@ -13,9 +13,9 @@ export default function SidebarLayout({
   children,
 }) {
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-slate-50">
+    <div className="flex h-dvh w-full overflow-hidden bg-slate-50">
       {/* Fixed Position, Fixed Height Sidebar (Desktop) */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden h-screen w-64 flex-col justify-between border-r border-slate-200 bg-white p-4 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden h-dvh w-64 flex-col justify-between border-r border-slate-200 bg-white p-4 lg:flex">
         <div className="flex min-h-0 flex-1 flex-col">
           {sidebarHeader && <div className="shrink-0">{sidebarHeader}</div>}
           {sidebarNav && (
@@ -30,14 +30,14 @@ export default function SidebarLayout({
       </aside>
 
       {/* Right Shell: Only <main> scrolls */}
-      <div className="flex h-screen min-w-0 flex-1 flex-col lg:pl-64">
+      <div className="flex h-dvh min-w-0 flex-1 flex-col lg:pl-64">
         {mobileHeader && (
           <div className="shrink-0 border-b border-slate-200 bg-white lg:hidden">
             {mobileHeader}
           </div>
         )}
 
-        <main className="min-h-0 flex-1 overflow-y-auto p-4 pb-24 lg:p-8 lg:pb-8">
+        <main className="min-h-0 flex-1 overflow-y-auto p-3.5 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] sm:p-5 lg:p-8 lg:pb-8">
           <div className="w-full">{children}</div>
         </main>
 

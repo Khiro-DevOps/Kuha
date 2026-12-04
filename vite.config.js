@@ -11,9 +11,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'pwa-192x192.svg', 'pwa-512x512.svg'],
       manifest: {
-        name: 'Registrar Express — Student Ticket Wallet',
-        short_name: 'Student QR',
-        description: 'Offline-ready University Registrar QR Claim Ticket Wallet for Students',
+        name: 'Kuha — Student Ticket Wallet',
+        short_name: 'Kuha',
+        description: 'Offline-ready Kuha University Registrar QR Claim Ticket Wallet for Students',
         start_url: '/student',
         scope: '/',
         display: 'standalone',

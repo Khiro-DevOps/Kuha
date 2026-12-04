@@ -74,7 +74,7 @@ export default function QrCameraScanner({ onScan }) {
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const decoded = jsQR(imageData.data, imageData.width, imageData.height, {
-          inversionAttempts: 'dontInvert',
+          inversionAttempts: 'attemptBoth',
         });
 
         if (decoded?.data) {
@@ -158,30 +158,44 @@ export default function QrCameraScanner({ onScan }) {
           </SoftButton>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-300 bg-slate-950">
-          <div className="relative aspect-video w-full overflow-hidden">
-            <video
-              ref={videoRef}
-              playsInline
-              muted
-              className="h-full w-full object-cover"
-            />
-            {/* Minimal scanning frame overlay */}
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="h-44 w-44 rounded-lg border-2 border-white/85 shadow-[0_0_0_9999px_rgba(15,23,42,0.45)]" />
+        <div className="fixed inset-0 z-50 flex flex-col bg-slate-950">
+          {/* Full-Screen Mirrored Video Feed */}
+          <video
+            ref={videoRef}
+            playsInline
+            muted
+            className="h-full w-full -scale-x-100 object-cover"
+          />
+
+          {/* Top Bar Overlay */}
+          <div className="absolute top-0 right-0 left-0 flex items-center justify-between bg-slate-950/75 px-5 py-4 text-white backdrop-blur-sm">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-300">
+                Station 1 · Express Kiosk Optical Scanner
+              </p>
+              <p className="text-[11px] text-slate-400">
+                Mirrored Full-Screen View · Scanning automatically
+              </p>
             </div>
-            <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between gap-2">
-              <span className="rounded-md bg-slate-900/80 px-2.5 py-1 text-[11px] font-semibold text-white">
-                Scanning for QR code…
-              </span>
-              <SoftButton
-                onClick={stopCamera}
-                className="bg-white/95 px-3 py-1.5 text-xs text-slate-800"
-              >
-                <CameraOff className="h-3.5 w-3.5" />
-                Stop Camera
-              </SoftButton>
-            </div>
+            <SoftButton
+              onClick={stopCamera}
+              className="bg-white px-4 py-2 text-xs font-bold text-slate-900"
+            >
+              <CameraOff className="h-4 w-4" />
+              Close Camera
+            </SoftButton>
+          </div>
+
+          {/* Centered Scan Frame Overlay */}
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div className="h-64 w-64 rounded-2xl border-2 border-white/90 shadow-[0_0_0_9999px_rgba(2,6,23,0.55)] sm:h-72 sm:w-72" />
+          </div>
+
+          {/* Bottom Instruction Bar */}
+          <div className="absolute right-0 bottom-6 left-0 flex justify-center px-4">
+            <span className="rounded-full bg-slate-900/85 px-5 py-2.5 text-xs font-semibold text-white shadow-lg">
+              Hold your Student QR Claim Ticket inside the frame…
+            </span>
           </div>
         </div>
       )}

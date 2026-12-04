@@ -11,7 +11,7 @@ export default function PrintableDocument({ ticket }) {
           OFFICIAL REGISTRAR DOCUMENT
         </h1>
         <p className="mt-1 text-xs text-slate-600">
-          Generated On-Demand via Registrar Express Kiosk (Station 1)
+          Generated On-Demand via Kuha Express Kiosk (Station 1)
         </p>
       </div>
 

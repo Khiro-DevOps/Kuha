@@ -135,7 +135,7 @@ export default function StudentPortal() {
       ctx.fillStyle = '#0F172A';
       ctx.font = 'bold 26px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('REGISTRAR EXPRESS · QR CLAIM TICKET', canvas.width / 2, 78);
+      ctx.fillText('KUHA · QR CLAIM TICKET', canvas.width / 2, 78);
 
       ctx.fillStyle = '#4F46E5';
       ctx.font = 'bold 22px monospace';
@@ -362,31 +362,40 @@ export default function StudentPortal() {
           </div>
         }
         mobileFooter={
-          <nav className="no-print fixed right-0 bottom-3 left-0 z-40 mx-auto max-w-md px-4">
-            <div className="soft-card flex items-center justify-around p-1.5">
+          <nav className="no-print fixed right-0 bottom-0 left-0 z-40 border-t border-slate-200 bg-white/95 px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] backdrop-blur-sm">
+            <div className="mx-auto flex max-w-md items-center gap-2">
               <button
                 type="button"
                 onClick={() => setActiveTab('wallet')}
-                className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-extrabold cursor-pointer transition ${
+                className={`flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg py-2 text-xs font-extrabold cursor-pointer transition ${
                   activeTab === 'wallet'
                     ? 'bg-slate-900 text-white'
-                    : 'text-slate-500 hover:text-slate-800'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
                 <Wallet className="h-4 w-4" />
-                My Wallet
+                <span>My Wallet</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 font-mono-code text-[10px] ${
+                    activeTab === 'wallet'
+                      ? 'bg-white/20 text-white'
+                      : 'bg-slate-100 text-slate-600'
+                  }`}
+                >
+                  {ticketStats.active}
+                </span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('request')}
-                className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-extrabold cursor-pointer transition ${
+                className={`flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg py-2 text-xs font-extrabold cursor-pointer transition ${
                   activeTab === 'request'
                     ? 'bg-slate-900 text-white'
-                    : 'text-slate-500 hover:text-slate-800'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
                 <PlusCircle className="h-4 w-4" />
-                New Request
+                <span>New Request</span>
               </button>
             </div>
           </nav>
@@ -430,12 +439,12 @@ export default function StudentPortal() {
                   </button>
                 </div>
 
-                <div className="mt-4 flex items-end justify-between border-t border-white/15 pt-3.5">
+                <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-white/15 pt-3.5">
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                       6-Digit Kiosk PIN
                     </p>
-                    <p className="font-mono-code mt-0.5 text-2xl font-extrabold tracking-widest text-white">
+                    <p className="font-mono-code mt-0.5 text-xl font-extrabold tracking-widest text-white sm:text-2xl">
                       {featuredTicket.pin}
                     </p>
                   </div>
@@ -443,7 +452,7 @@ export default function StudentPortal() {
                     <button
                       type="button"
                       onClick={() => setExpandedTicket(featuredTicket)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-bold text-slate-900 cursor-pointer hover:bg-slate-100"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-slate-900 cursor-pointer hover:bg-slate-100"
                     >
                       <Maximize2 className="h-3.5 w-3.5" />
                       Expand
@@ -451,7 +460,7 @@ export default function StudentPortal() {
                     <button
                       type="button"
                       onClick={() => handleDownloadQrPng(featuredTicket)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold text-white cursor-pointer hover:bg-white/20"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-bold text-white cursor-pointer hover:bg-white/20"
                     >
                       <Download className="h-3.5 w-3.5" />
                       PNG
@@ -572,12 +581,12 @@ export default function StudentPortal() {
                 </div>
 
                 {/* QR + 6-Digit PIN Display */}
-                <SoftInset className="mt-4 flex items-center gap-4 p-4">
+                <SoftInset className="mt-4 flex flex-col items-center gap-3 p-4 text-center sm:flex-row sm:items-center sm:gap-4 sm:text-left">
                   <button
                     type="button"
                     onClick={() => setExpandedTicket(ticket)}
                     title="Click to expand QR full screen"
-                    className={`group relative rounded-xl border border-slate-200 bg-white p-2 cursor-pointer transition hover:border-slate-400 ${
+                    className={`group relative shrink-0 rounded-xl border border-slate-200 bg-white p-2 cursor-pointer transition hover:border-slate-400 ${
                       ticket.status !== TICKET_STATUS.ACTIVE ? 'opacity-40 grayscale' : ''
                     }`}
                   >
@@ -591,14 +600,14 @@ export default function StudentPortal() {
                       <Maximize2 className="h-3 w-3" />
                     </span>
                   </button>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 w-full flex-1">
                     <p className="text-[10px] font-bold tracking-wider uppercase text-slate-400">
                       6-Digit Kiosk PIN
                     </p>
-                    <p className="font-mono-code mt-0.5 text-2xl font-extrabold tracking-widest text-slate-800">
+                    <p className="font-mono-code mt-0.5 text-xl font-extrabold tracking-widest text-slate-800 sm:text-2xl">
                       {ticket.pin}
                     </p>
-                    <p className="mt-1 flex items-center gap-1 truncate font-mono-code text-[10px] text-slate-400">
+                    <p className="mt-1 flex items-center justify-center gap-1 truncate font-mono-code text-[10px] text-slate-400 sm:justify-start">
                       <ShieldCheck className="h-3 w-3 shrink-0 text-emerald-600" />
                       SHA-256: {ticket.sha256Hash.slice(0, 18)}…
                     </p>
@@ -611,36 +620,36 @@ export default function StudentPortal() {
                   </p>
                 )}
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                <div className="mt-3 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
+                  <div className="contents sm:flex sm:items-center sm:gap-2">
                     <SoftButton
                       onClick={() => setExpandedTicket(ticket)}
-                      className="px-3 py-1.5 text-xs"
+                      className="min-h-[38px] px-2.5 py-2 text-xs sm:px-3"
                     >
-                      <Maximize2 className="h-3.5 w-3.5" />
-                      Expand QR
+                      <Maximize2 className="h-3.5 w-3.5 shrink-0" />
+                      <span>Expand</span>
                     </SoftButton>
                     <SoftButton
                       onClick={() => handleDownloadQrPng(ticket)}
-                      className="px-3 py-1.5 text-xs"
+                      className="min-h-[38px] px-2.5 py-2 text-xs sm:px-3"
                     >
-                      <Download className="h-3.5 w-3.5" />
-                      Download
+                      <Download className="h-3.5 w-3.5 shrink-0" />
+                      <span>PNG</span>
                     </SoftButton>
                   </div>
                   <SoftButton
                     onClick={() => handleCopy(ticket)}
-                    className="px-3 py-1.5 text-xs"
+                    className="min-h-[38px] px-2.5 py-2 text-xs sm:px-3"
                   >
                     {copiedId === ticket.id ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-600" />
-                        Copied
+                        <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                        <span>Copied</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5" />
-                        Copy
+                        <Copy className="h-3.5 w-3.5 shrink-0" />
+                        <span>Copy</span>
                       </>
                     )}
                   </SoftButton>
@@ -847,17 +856,17 @@ export default function StudentPortal() {
 
       {/* Full-Screen QR Expand Overlay (High-Contrast for Kiosk Camera) */}
       {expandedTicket && (
-        <div className="no-print fixed inset-0 z-50 flex flex-col items-center justify-center bg-white p-6">
+        <div className="no-print fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto bg-white px-5 py-8">
           <button
             type="button"
             onClick={() => setExpandedTicket(null)}
-            className="soft-btn absolute top-5 right-5 flex h-10 w-10 items-center justify-center rounded-full text-slate-700"
+            className="soft-btn fixed top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full text-slate-700"
             aria-label="Close full screen QR"
           >
             <X className="h-5 w-5" />
           </button>
 
-          <div className="flex w-full max-w-sm flex-col items-center text-center">
+          <div className="my-auto flex w-full max-w-sm flex-col items-center text-center">
             <TicketStatusBadge status={expandedTicket.status} />
             <p className="font-mono-code mt-3 text-sm font-extrabold text-indigo-700">
               {expandedTicket.id}
@@ -871,11 +880,12 @@ export default function StudentPortal() {
                 : `${expandedTicket.studentName} · ${expandedTicket.studentId}`}
             </p>
 
-            <div className="mt-6 rounded-2xl border-2 border-slate-200 bg-white p-5">
+            <div className="mt-5 rounded-2xl border-2 border-slate-200 bg-white p-4">
               <QRCodeSVG
                 value={buildQrTicketUrl(expandedTicket)}
-                size={260}
+                size={220}
                 level="M"
+                className="h-auto w-[210px] max-w-full sm:w-[250px]"
               />
             </div>
 

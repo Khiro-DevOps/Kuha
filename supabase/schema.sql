@@ -1,5 +1,5 @@
 -- ============================================================================
--- Registrar Express — Phase 2 Supabase Single SQL Setup Script
+-- Kuha — Phase 2 Supabase Single SQL Setup Script
 -- ============================================================================
 -- Run this entire file once in the Supabase SQL Editor.
 -- Includes:
@@ -209,7 +209,7 @@ values
     'kiosk',
     'kiosk-01@uspf.edu.ph',
     'kiosk123',
-    'Express Kiosk #01',
+    'Kuha Kiosk #01',
     '',
     '',
     '',
@@ -220,7 +220,7 @@ values
     'kiosk',
     'kiosk-02@uspf.edu.ph',
     'kiosk123',
-    'Express Kiosk #02',
+    'Kuha Kiosk #02',
     '',
     '',
     '',

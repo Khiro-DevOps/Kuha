@@ -54,7 +54,7 @@ export default function LoginPage() {
             <ShieldCheck className="h-7 w-7" />
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
-            Registrar Express
+            Kuha
           </h1>
           <p className="mt-1 text-sm text-slate-500">
             Document Appointment &amp; QR Kiosk System

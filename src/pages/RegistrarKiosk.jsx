@@ -247,7 +247,7 @@ export default function RegistrarKiosk() {
                 <div className="flex items-center gap-2">
                   <QrCode className="h-4 w-4 text-slate-300" />
                   <span className="text-xs font-extrabold tracking-wider uppercase">
-                    {user?.name || 'Express Kiosk #01'}
+                    {user?.name || 'Kuha Kiosk #01'}
                   </span>
                 </div>
               </div>
@@ -276,7 +276,7 @@ export default function RegistrarKiosk() {
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
                 <div>
                   <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-                    University Registrar Self-Service Kiosk
+                    Kuha Self-Service Kiosk
                   </h1>
                   <p className="mt-0.5 text-xs text-slate-500">
                     Touch Station 1 to scan your QR Claim Ticket, or Station 2 for a Walk-In Queue Number.
