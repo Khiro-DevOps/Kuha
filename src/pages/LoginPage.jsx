@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
-import { ShieldCheck, Lock, Mail, ArrowRight } from 'lucide-react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { ShieldCheck, Lock, Mail, ArrowRight, Eye, EyeOff, MonitorSmartphone } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { isValidStudentEmail, STUDENT_EMAIL_DOMAIN } from '../config/constants.js';
 import { isSupabaseConfigured } from '../services/supabaseClient.js';
@@ -13,6 +13,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -102,13 +103,25 @@ export default function LoginPage() {
                 <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   id="login-password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="soft-input w-full py-2.5 pr-3.5 pl-10 text-sm text-slate-800"
+                  className="soft-input w-full py-2.5 pr-10 pl-10 text-sm text-slate-800"
                   placeholder="••••••••"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
               </div>
             </div>
 
@@ -129,6 +142,27 @@ export default function LoginPage() {
             </SoftButton>
           </form>
         </SoftCard>
+
+        {/* Public Kiosk Quick-Access (No Sign-In Required) */}
+        <Link
+          to="/kiosk"
+          className="soft-card-sm mt-4 flex items-center justify-between gap-3 p-4 transition hover:border-slate-400"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-800">
+              <MonitorSmartphone className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-xs font-extrabold text-slate-900">
+                Open Express Kiosk Terminal
+              </p>
+              <p className="text-[11px] text-slate-500">
+                Public Station 1 &amp; 2 · No sign-in required
+              </p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-slate-500" />
+        </Link>
 
         <p className="mt-5 text-center text-[11px] text-slate-400">
           {isSupabaseConfigured

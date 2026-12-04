@@ -29,14 +29,7 @@ export default function App() {
                 </Role>
               }
             />
-            <Route
-              path="/kiosk"
-              element={
-                <Role allowed={[ROLES.KIOSK]}>
-                  <RegistrarKiosk />
-                </Role>
-              }
-            />
+            <Route path="/kiosk" element={<RegistrarKiosk />} />
             <Route
               path="/registrar"
               element={

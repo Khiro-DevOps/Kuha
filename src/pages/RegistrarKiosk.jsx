@@ -27,7 +27,7 @@ import {
 } from '../components/soft/SoftUI.jsx';
 
 export default function RegistrarKiosk() {
-  const { user, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const {
     tickets,
     health,
@@ -196,8 +196,10 @@ export default function RegistrarKiosk() {
     }
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleExitKiosk = () => {
+    if (isAuthenticated) {
+      logout();
+    }
     navigate('/', { replace: true });
   };
 
@@ -222,9 +224,13 @@ export default function RegistrarKiosk() {
                 <RotateCcw className="h-3.5 w-3.5" />
                 Refresh
               </SoftButton>
-              <SoftButton variant="danger" onClick={handleLogout} className="px-3 py-1.5 text-xs">
+              <SoftButton
+                variant={isAuthenticated ? 'danger' : 'default'}
+                onClick={handleExitKiosk}
+                className="px-3 py-1.5 text-xs"
+              >
                 <LogOut className="h-3.5 w-3.5" />
-                Sign Out
+                {isAuthenticated ? 'Sign Out' : 'Back to Sign In'}
               </SoftButton>
             </div>
           </div>

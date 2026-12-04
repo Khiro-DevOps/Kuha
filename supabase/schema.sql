@@ -217,6 +217,17 @@ values
     'Registrar Kiosk Terminal'
   ),
   (
+    'kiosk',
+    'kiosk-02@uspf.edu.ph',
+    'kiosk123',
+    'Express Kiosk #02',
+    '',
+    '',
+    '',
+    'Registrar Annex Wing — Station 1 & 2',
+    'Registrar Kiosk Terminal'
+  ),
+  (
     'registrar',
     'registrar@uspf.edu.ph',
     'registrar123',
@@ -224,6 +235,28 @@ values
     '',
     '',
     'University Registrar Officer',
+    '',
+    'Registrar Operations'
+  ),
+  (
+    'registrar',
+    'registrar.counter2@uspf.edu.ph',
+    'registrar123',
+    'Mr. Paolo Mendoza',
+    '',
+    '',
+    'Station 2 Counter Officer',
+    '',
+    'Registrar Operations'
+  ),
+  (
+    'registrar',
+    'registrar.admin@uspf.edu.ph',
+    'registrar123',
+    'Dr. Clarissa Lim',
+    '',
+    '',
+    'Head University Registrar',
     '',
     'Registrar Operations'
   )
